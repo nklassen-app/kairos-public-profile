@@ -61,6 +61,15 @@ recommendation does not.
    and hand the finding-out to an agent on that device. Never explore N.'s
    machine through N.'s pastes (postmortem, 2026-11-22: about nine `sudo`
    pastes, each a new guess).
+6. **A paste's check does the real act as the real user, never a
+   stand-in.** A check that says PASS or undoes a change tests the thing
+   itself: the user that will run the job reads the file the job will
+   read, the prompt is answered the way N. will answer it. A probe that
+   stands in for the act (a `test -r` as another user, a prompt that does
+   not say what it received) fails where the act would have worked, or
+   passes where it would not (N., 2026-12-03, from the weekly review:
+   in one week two checks on N.'s device failed this way, one of them
+   putting back a change that had most likely worked).
 
 ## The brief (give it whole)
 
@@ -101,6 +110,10 @@ recommendation does not.
 > bigger root paste is a bigger risk, not less work. The copy that brings
 > an install's code, chained before it with `&&`, is part of that one
 > paste (N., 2026-11-24).
+>
+> A check inside a paste does the real act as the real user, never a
+> stand-in: if a line's PASS rests on a probe that only resembles what
+> the job will do, say what the check should run instead.
 >
 > Then: can the lines left on N. be merged into one command or one
 > decision (never a `sudo` line with others), and is any of them there
