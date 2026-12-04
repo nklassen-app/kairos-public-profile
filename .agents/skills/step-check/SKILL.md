@@ -61,6 +61,9 @@ recommendation does not.
    and hand the finding-out to an agent on that device. Never explore N.'s
    machine through N.'s pastes (postmortem, 2026-11-22: about nine `sudo`
    pastes, each a new guess).
+   One more line may follow, once, when you have since confirmed the cause
+   from a source and name that source with the line; a guess is not a
+   cause, and if that line fails too, stop (N., 2026-12-04).
 6. **A paste's check does the real act as the real user, never a
    stand-in.** A check that says PASS or undoes a change tests the thing
    itself: the user that will run the job reads the file the job will
