@@ -52,7 +52,11 @@ recommendation does not.
    itself, or shows what it found and asks by number; a `<your file>` in
    a command is a step you have not finished. Begin with one line: `step check: 10 asked, 1
    left` and what took the others away.
-5. **A step on N.'s device is one paste, and a failure stops.** A command
+5. **A step on N.'s device is one paste, and a failure stops.** It says
+   "in a terminal", never which device: the Chromebook and the phone both
+   reach the laptop (N., 2026-12-07). Where a story has more than one pull
+   request, the step never says which to merge first: they merge in any
+   order (`AGENTS.md` section 2). A command
    with `sudo` is not merged with others to save a step: it stays its own
    paste, short enough to read. The copy that brings its code to the laptop
    is not another step: it is chained before it with `&&`, so a failed copy
