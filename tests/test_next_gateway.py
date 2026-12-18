@@ -179,3 +179,41 @@ def test_gateway_js_reads_only_elements_present_on_strategist_page() -> None:
     for attr in set(re.findall(r'querySelector(?:All)?\("\[(data-[\w-]+)\]"\)', js)):
         assert f"{attr}" in html, f"gateway.js binds [{attr}] but strategist/index.html lacks it"
 
+
+def test_next_gateway_omits_duplicate_lead_and_keeps_objects_prominent_over_soft_columns() -> None:
+    """No duplicate homepage summary above the hero; soft architectural columns; large objects on desktop & mobile."""
+    html = STRATEGIST_HTML.read_text(encoding="utf-8")
+    body = html.split("<body>", 1)[1]
+    assert 'class="lead"' not in body
+    assert "Some thresholds only open one way." not in body
+
+    # Background temple scene uses soft stone washes/strokes rather than heavy dark ink
+    scene_match = re.search(
+        r'<svg class="gateway-scene-svg"[^>]*>(.*?)</svg>',
+        html,
+        re.DOTALL,
+    )
+    assert scene_match, "Missing background temple SVG"
+    assert "#2d2822" not in scene_match.group(1), "Background columns should use softer stone strokes"
+
+    # Desktop object widths are prominent (>= 28%)
+    desktop_css = html.split("@media (max-width: 768px)")[0]
+    for cid in ("scroll", "archway", "mirror"):
+        m = re.search(
+            rf'\.gateway-object\[data-content-id="{cid}"\]\s*\{{[^}}]*width:\s*(\d+(?:\.\d+)?)%',
+            desktop_css,
+            re.DOTALL,
+        )
+        assert m and float(m.group(1)) >= 28.0, f"Desktop width for '{cid}' should be >= 28%"
+
+    # Mobile object widths fill the 9:16 portrait stage (>= 52%)
+    mobile_css = html.split("@media (max-width: 768px)", 1)[1]
+    for cid in ("scroll", "archway", "mirror"):
+        m = re.search(
+            rf'\.gateway-object\[data-content-id="{cid}"\]\s*\{{[^}}]*width:\s*(\d+(?:\.\d+)?)%',
+            mobile_css,
+            re.DOTALL,
+        )
+        assert m and float(m.group(1)) >= 52.0, f"Mobile width for '{cid}' should be >= 52%"
+
+
