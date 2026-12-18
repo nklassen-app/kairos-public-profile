@@ -58,25 +58,26 @@
     };
   }
 
-  function initBrowser() {
-    if (typeof document === "undefined") {
-      return;
+  function initBrowser(rootDoc) {
+    var doc = rootDoc || (typeof document !== "undefined" ? document : null);
+    if (!doc) {
+      return null;
     }
 
     var triggers = Array.prototype.slice.call(
-      document.querySelectorAll("[data-content-id]")
+      doc.querySelectorAll("[data-content-id]")
     );
     var sources = Array.prototype.slice.call(
-      document.querySelectorAll("[data-gateway-content]")
+      doc.querySelectorAll("[data-gateway-content]")
     );
-    var modal = document.getElementById("gateway-modal");
-    var modalEyebrow = document.getElementById("gateway-modal-eyebrow");
-    var modalTitle = document.getElementById("gateway-modal-title");
-    var modalBody = document.getElementById("gateway-modal-body");
-    var closeBtn = document.getElementById("gateway-modal-close");
+    var modal = doc.getElementById("gateway-modal");
+    var modalEyebrow = doc.getElementById("gateway-modal-eyebrow");
+    var modalTitle = doc.getElementById("gateway-modal-title");
+    var modalBody = doc.getElementById("gateway-modal-body");
+    var closeBtn = doc.getElementById("gateway-modal-close");
 
     if (!triggers.length || !modal || !modalTitle || !modalBody || !closeBtn) {
-      return;
+      return null;
     }
 
     var sourceMap = {};
@@ -139,7 +140,7 @@
 
         modal.hidden = false;
         modal.setAttribute("data-open", "true");
-        document.body.setAttribute("data-modal-open", "true");
+        doc.body.setAttribute("data-modal-open", "true");
 
         if (!wasOpen) {
           closeBtn.focus();
@@ -147,7 +148,7 @@
       } else {
         modal.setAttribute("data-open", "false");
         modal.hidden = true;
-        document.body.removeAttribute("data-modal-open");
+        doc.body.removeAttribute("data-modal-open");
         renderedId = null;
 
         if (wasOpen && snap.lastOpenId && triggerMap[snap.lastOpenId]) {
@@ -179,7 +180,7 @@
       }
     });
 
-    document.addEventListener("keydown", function (event) {
+    doc.addEventListener("keydown", function (event) {
       var before = controller.getState().isOpen;
       controller.handleKeydown(event.key);
       if (before !== controller.getState().isOpen) {
@@ -189,19 +190,23 @@
     });
 
     syncDOM();
+    return controller;
   }
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {
-      createGatewayController: createGatewayController
+      createGatewayController: createGatewayController,
+      initBrowser: initBrowser
     };
   }
 
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", initBrowser);
+      document.addEventListener("DOMContentLoaded", function () {
+        initBrowser(document);
+      });
     } else {
-      initBrowser();
+      initBrowser(document);
     }
   }
 })();

@@ -222,3 +222,145 @@ def test_next_gateway_omits_duplicate_lead_and_keeps_objects_prominent_over_soft
         assert m and float(m.group(1)) >= 52.0, f"Mobile width for '{cid}' should be >= 52%"
 
 
+def test_next_gateway_init_browser_dom_wiring_in_node() -> None:
+    """Exercise initBrowser() DOM cloning, ARIA/data attributes, focus management, and close listeners."""
+    script = f"""
+const assert = require("assert");
+const {{ initBrowser }} = require({str(GATEWAY_JS)!r});
+
+function makeEl(name, attrs = {{}}, text = "") {{
+  const el = {{
+    name,
+    attrs: Object.assign({{}}, attrs),
+    textContent: text,
+    hidden: false,
+    scrollTop: 0,
+    childNodes: [],
+    listeners: {{}},
+    focused: 0,
+    get firstChild() {{ return this.childNodes[0] || null; }},
+    getAttribute(k) {{ return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; }},
+    setAttribute(k, v) {{ this.attrs[k] = String(v); }},
+    removeAttribute(k) {{ delete this.attrs[k]; }},
+    addEventListener(type, fn) {{ (this.listeners[type] ||= []).push(fn); }},
+    dispatch(type, ev = {{}}) {{ (this.listeners[type] || []).forEach(fn => fn(ev)); }},
+    appendChild(child) {{ this.childNodes.push(child); return child; }},
+    removeChild(child) {{
+      const i = this.childNodes.indexOf(child);
+      if (i >= 0) this.childNodes.splice(i, 1);
+      return child;
+    }},
+    cloneNode(deep) {{
+      const copy = makeEl(this.name, this.attrs, this.textContent);
+      if (deep) copy.childNodes = this.childNodes.map(c => c.cloneNode(true));
+      return copy;
+    }},
+    querySelector(sel) {{
+      const m = sel.match(/^\\[(data-[\\w-]+)\\]$/);
+      if (!m) return null;
+      return this.childNodes.find(c => c.getAttribute(m[1]) !== null) || null;
+    }},
+    focus() {{ this.focused += 1; focusedEl = this; }}
+  }};
+  return el;
+}}
+
+let focusedEl = null;
+const triggers = ["scroll", "archway", "mirror"].map(id => makeEl("button", {{ "data-content-id": id }}));
+const sources = [
+  ["scroll", "Chapter I", "Scroll Title", "Scroll paragraph"],
+  ["archway", "Chapter II", "Archway Title", "Archway paragraph"],
+  ["mirror", "Chapter III", "Mirror Title", "Mirror paragraph"]
+].map(([id, eyebrow, title, bodyText]) => {{
+  const art = makeEl("article", {{ "data-gateway-content": id, "data-eyebrow": eyebrow }});
+  art.appendChild(makeEl("h2", {{ "data-gateway-title": "" }}, title));
+  const body = makeEl("div", {{ "data-gateway-body": "" }});
+  body.appendChild(makeEl("p", {{}}, bodyText));
+  art.appendChild(body);
+  return art;
+}});
+
+const modal = makeEl("div", {{ id: "gateway-modal" }});
+const modalEyebrow = makeEl("p", {{ id: "gateway-modal-eyebrow" }});
+const modalTitle = makeEl("h2", {{ id: "gateway-modal-title" }});
+const modalBody = makeEl("div", {{ id: "gateway-modal-body" }});
+const closeBtn = makeEl("button", {{ id: "gateway-modal-close" }});
+const byId = {{
+  "gateway-modal": modal,
+  "gateway-modal-eyebrow": modalEyebrow,
+  "gateway-modal-title": modalTitle,
+  "gateway-modal-body": modalBody,
+  "gateway-modal-close": closeBtn
+}};
+const docListeners = {{}};
+const mockDoc = {{
+  body: makeEl("body"),
+  querySelectorAll(sel) {{
+    if (sel === "[data-content-id]") return triggers;
+    if (sel === "[data-gateway-content]") return sources;
+    return [];
+  }},
+  getElementById(id) {{ return byId[id] || null; }},
+  addEventListener(type, fn) {{ (docListeners[type] ||= []).push(fn); }},
+  dispatch(type, ev) {{ (docListeners[type] || []).forEach(fn => fn(ev)); }}
+}};
+
+const ctrl = initBrowser(mockDoc);
+assert.ok(ctrl, "initBrowser should return controller");
+assert.strictEqual(modal.hidden, true);
+assert.strictEqual(modal.getAttribute("data-open"), "false");
+
+// Click scroll trigger -> populates modal, sets active/ARIA, focuses close button
+triggers[0].dispatch("click");
+assert.strictEqual(modal.hidden, false);
+assert.strictEqual(modal.getAttribute("data-open"), "true");
+assert.strictEqual(mockDoc.body.getAttribute("data-modal-open"), "true");
+assert.strictEqual(modalEyebrow.textContent, "Chapter I");
+assert.strictEqual(modalTitle.textContent, "Scroll Title");
+assert.strictEqual(modalBody.childNodes.length, 1);
+assert.strictEqual(modalBody.childNodes[0].textContent, "Scroll paragraph");
+assert.strictEqual(triggers[0].getAttribute("data-active"), "true");
+assert.strictEqual(triggers[0].getAttribute("aria-expanded"), "true");
+assert.strictEqual(triggers[1].getAttribute("data-active"), "false");
+assert.strictEqual(focusedEl, closeBtn);
+
+// Click inside panel (not backdrop) keeps modal open and preserves scrollTop & cloned node
+modalBody.scrollTop = 120;
+const bodyNodeBefore = modalBody.childNodes[0];
+modal.dispatch("click", {{ target: modalBody }});
+assert.strictEqual(modal.hidden, false);
+assert.strictEqual(modalBody.scrollTop, 120);
+assert.strictEqual(modalBody.childNodes[0], bodyNodeBefore);
+
+// Backdrop click closes modal and restores focus to scroll trigger
+modal.dispatch("click", {{ target: modal }});
+assert.strictEqual(modal.hidden, true);
+assert.strictEqual(modal.getAttribute("data-open"), "false");
+assert.strictEqual(mockDoc.body.getAttribute("data-modal-open"), null);
+assert.strictEqual(triggers[0].getAttribute("data-active"), "false");
+assert.strictEqual(focusedEl, triggers[0]);
+
+// Click archway then X close button
+triggers[1].dispatch("click");
+assert.strictEqual(modalTitle.textContent, "Archway Title");
+closeBtn.dispatch("click");
+assert.strictEqual(modal.hidden, true);
+assert.strictEqual(focusedEl, triggers[1]);
+
+// Click mirror then press Escape
+triggers[2].dispatch("click");
+assert.strictEqual(modalTitle.textContent, "Mirror Title");
+let prevented = false;
+mockDoc.dispatch("keydown", {{ key: "Escape", preventDefault() {{ prevented = true; }} }});
+assert.strictEqual(prevented, true);
+assert.strictEqual(modal.hidden, true);
+assert.strictEqual(focusedEl, triggers[2]);
+
+console.log("GATEWAY_DOM_OK");
+"""
+    res = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=False)
+    assert res.returncode == 0, f"Node DOM test failed:\nstdout: {res.stdout}\nstderr: {res.stderr}"
+    assert "GATEWAY_DOM_OK" in res.stdout
+
+
+
