@@ -19,82 +19,710 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="AI Era: How do we live well, build, and flourish in an AI-native world?">
   <meta name="twitter:card" content="summary_large_image">
+  <script src="gateway.js" defer></script>
   <style>
     :root {
       --bg: #f6f3ec;
-      --surface: #efeae0;
+      --surface-modal: #faf7f0;
       --text: #1f1e1b;
       --muted: #656158;
       --accent: #8c5a32;
-      --border: rgba(31, 30, 27, 0.14);
+      --stone-line: #2f2a24;
+      --bloom: #CBD5E1;
+      --border: rgba(31, 30, 27, 0.13);
+      --border-strong: rgba(31, 30, 27, 0.22);
+      --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
-      line-height: 1.65;
-      padding: 2.5rem 1.5rem 5rem;
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      padding: 1.35rem 1.5rem 3rem;
     }
-    .container { max-width: 720px; margin: 0 auto; }
+    body[data-modal-open="true"] {
+      overflow: hidden;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .page-header {
+      margin-bottom: 1rem;
+    }
+    .top-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      margin-bottom: 0.35rem;
+    }
     .back-link {
       display: inline-block;
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       letter-spacing: 0.02em;
-      margin-bottom: 2.5rem;
     }
     .back-link:hover { color: var(--text); }
     .eyebrow {
-      font-size: 0.8rem;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 3.2vw, 2.2rem);
+      line-height: 1.15;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    /* ── Acropolis Temple Interactive Hero Stage ── */
+    .gateway-hero {
+      margin-top: 0;
+    }
+    .gateway-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(180deg, #f1ebe0 0%, #f7f3ea 48%, #ebe3d5 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 18px 46px rgba(31, 30, 27, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+    .gateway-scene-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Prominent percentage-positioned interactive SVG objects */
+    .gateway-object {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem;
+      min-width: 44px;
+      min-height: 44px;
+      border: 0;
+      background: transparent;
+      color: var(--stone-line);
+      cursor: pointer;
+      transition: transform 220ms ease, filter 220ms ease;
+    }
+    .gateway-object[data-content-id="scroll"] {
+      left: 18.5%;
+      top: 67%;
+      width: 31%;
+      z-index: 3;
+    }
+    .gateway-object[data-content-id="archway"] {
+      left: 50%;
+      top: 47%;
+      width: 34%;
+      z-index: 1;
+    }
+    .gateway-object[data-content-id="mirror"] {
+      left: 81.5%;
+      top: 49%;
+      width: 28%;
+      z-index: 2;
+    }
+    .gateway-object-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: filter 220ms ease, transform 220ms ease;
+    }
+    .gateway-caption {
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.25;
+      color: var(--stone-line);
+      background: rgba(249, 246, 239, 0.9);
+      border: 1px solid rgba(47, 42, 36, 0.18);
+      border-radius: 999px;
+      padding: 0.28rem 0.78rem;
+      box-shadow: 0 3px 10px rgba(31, 30, 27, 0.07);
+      transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+    }
+
+    /* Subtle #CBD5E1 vector bloom on hover, focus, and active */
+    .gateway-object:hover,
+    .gateway-object:focus-visible,
+    .gateway-object[data-active="true"] {
+      outline: none;
+      transform: translate(-50%, calc(-50% - 4px));
+    }
+    .gateway-object:hover .gateway-object-svg,
+    .gateway-object:focus-visible .gateway-object-svg,
+    .gateway-object[data-active="true"] .gateway-object-svg {
+      filter: drop-shadow(0 0 8px #CBD5E1) drop-shadow(0 0 22px #CBD5E1);
+    }
+    .gateway-object:hover .gateway-caption,
+    .gateway-object:focus-visible .gateway-caption,
+    .gateway-object[data-active="true"] .gateway-caption {
+      background: #ffffff;
+      border-color: #CBD5E1;
+      box-shadow: 0 0 0 2px #CBD5E1, 0 6px 16px rgba(31, 30, 27, 0.13);
+    }
+
+    .gateway-hint {
+      margin: 0.75rem 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Canonical inline copy container (cloned into modal by content ID) */
+    .gateway-sources {
+      display: none;
+    }
+
+    /* ── Overlay Modal Engine ── */
+    .gateway-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: rgba(24, 22, 19, 0.44);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    @keyframes gateway-slide-up {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .gateway-modal-panel {
+      width: 100%;
+      max-width: 640px;
+      max-height: min(86vh, 760px);
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-modal);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(15, 14, 12, 0.28);
+      transform: translateY(0);
+      overflow: hidden;
+    }
+    .gateway-modal-backdrop[data-open="true"] .gateway-modal-panel {
+      animation: gateway-slide-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .gateway-modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.5rem 1.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .gateway-modal-eyebrow {
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--accent);
       font-weight: 600;
-      margin-bottom: 0.5rem;
+      margin: 0 0 0.35rem;
     }
-    h1 {
-      font-size: clamp(1.85rem, 4vw, 2.5rem);
-      line-height: 1.2;
-      margin: 0 0 1.25rem;
-    }
-    .lead {
-      font-size: 1.1rem;
+    .gateway-modal-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.3rem, 2.8vw, 1.6rem);
+      line-height: 1.25;
+      margin: 0;
       color: var(--text);
-      margin-bottom: 2.5rem;
-      padding-bottom: 2rem;
-      border-bottom: 1px solid var(--border);
     }
-    .coming-soon-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 2rem;
-      text-align: center;
-      color: var(--muted);
-    }
-    .coming-soon-box strong {
-      display: block;
+    .gateway-modal-close {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--bg);
       color: var(--text);
-      font-size: 1.05rem;
-      margin-bottom: 0.35rem;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+    .gateway-modal-close:hover,
+    .gateway-modal-close:focus-visible {
+      outline: none;
+      background: #ffffff;
+      border-color: #CBD5E1;
+      box-shadow: 0 0 0 2px #CBD5E1;
+    }
+    .gateway-modal-body {
+      padding: 1.25rem 1.75rem 1.75rem;
+      overflow-y: auto;
+      font-size: 1rem;
+      line-height: 1.72;
+      color: var(--text);
+    }
+    .gateway-modal-body p {
+      margin: 0 0 1rem;
+    }
+    .gateway-modal-body p:last-child,
+    .gateway-modal-body ul:last-child {
+      margin-bottom: 0;
+    }
+    .gateway-modal-body ul {
+      margin: 0.5rem 0 1rem;
+      padding-left: 1.25rem;
+    }
+    .gateway-modal-body li {
+      margin-bottom: 0.7rem;
+    }
+    .gateway-modal-body li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ── Mobile Portrait 9:16 Stack (Prominent Full-Stage Triad) ── */
+    @media (max-width: 768px) {
+      body {
+        padding: 0.9rem 0.75rem 2.25rem;
+      }
+      .page-header {
+        margin-bottom: 0.7rem;
+      }
+      .gateway-stage {
+        aspect-ratio: 9 / 16;
+        border-radius: 14px;
+      }
+      .gateway-object {
+        gap: 0.25rem;
+        padding: 0.15rem;
+      }
+      .gateway-object[data-content-id="archway"] {
+        left: 50%;
+        top: 20%;
+        width: 58%;
+      }
+      .gateway-object[data-content-id="mirror"] {
+        left: 56%;
+        top: 54%;
+        width: 54%;
+      }
+      .gateway-object[data-content-id="scroll"] {
+        left: 45%;
+        top: 84%;
+        width: 76%;
+      }
+      .gateway-caption {
+        font-size: 0.72rem;
+        padding: 0.22rem 0.64rem;
+      }
+      .gateway-modal-backdrop {
+        align-items: flex-end;
+        padding: 0.75rem;
+      }
+      .gateway-modal-panel {
+        max-height: 86vh;
+      }
+      .gateway-modal-header {
+        padding: 1.25rem 1.25rem 0.9rem;
+      }
+      .gateway-modal-body {
+        padding: 1rem 1.25rem 1.4rem;
+        font-size: 0.96rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gateway-object,
+      .gateway-object-svg,
+      .gateway-caption,
+      .gateway-modal-panel,
+      .gateway-modal-close {
+        animation: none !important;
+        transition: none !important;
+      }
     }
   </style>
 </head>
 <body>
   <main class="container">
-    <a href="/" class="back-link">&larr; Return to the Polis</a>
-    <div class="eyebrow">Acropolis · /strategist</div>
-    <h1>The Strategist: The Next Gateway</h1>
-    <p class="lead">
-      Some thresholds only open one way. Humanity did not go back on agriculture, or the mechanical engine. I'm a historian by training, and I think we are standing in front of another one-way gateway. For decades innovation has felt like a Red Queen's Race: ever more effort to stay roughly where we are. Is AI the exit? I don't know yet. The Next Gateway is where I work on that question.
-    </p>
-    <section class="coming-soon-box" aria-label="Status">
-      <strong>Content coming soon</strong>
-      Essays, chapters, and working notes for <em>The Next Gateway?</em> are currently being prepared.
+    <header class="page-header">
+      <div class="top-bar">
+        <a href="/" class="back-link">&larr; Return to the Polis</a>
+        <div class="eyebrow">Acropolis · /strategist</div>
+      </div>
+      <h1>The Strategist: The Next Gateway</h1>
+    </header>
+
+    <section class="gateway-hero" aria-label="The Next Gateway — Acropolis Temple Interior">
+      <div class="gateway-stage">
+        <!-- Soft atmospheric 2.5D Acropolis Hypostyle Temple Interior (single-point forced perspective) -->
+        <svg class="gateway-scene-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="temple-ambient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#eee8dc" />
+              <stop offset="46%" stop-color="#f7f3ea" />
+              <stop offset="100%" stop-color="#e8dfd0" />
+            </linearGradient>
+            <radialGradient id="sanctuary-glow" cx="50%" cy="44%" r="48%">
+              <stop offset="0%" stop-color="#fffaf0" stop-opacity="0.9" />
+              <stop offset="55%" stop-color="#f8efe0" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#efe6d6" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="sun-wash" x1="0.5" y1="0" x2="0.5" y2="1">
+              <stop offset="0%" stop-color="#fffaf0" stop-opacity="0.6" />
+              <stop offset="70%" stop-color="#f5e9d0" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#f5e9d0" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="soft-column" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ebe3d5" stop-opacity="0.72" />
+              <stop offset="38%" stop-color="#f8f4eb" stop-opacity="0.88" />
+              <stop offset="75%" stop-color="#eee6d8" stop-opacity="0.78" />
+              <stop offset="100%" stop-color="#ddd2c0" stop-opacity="0.65" />
+            </linearGradient>
+            <linearGradient id="soft-floor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f4eee3" />
+              <stop offset="100%" stop-color="#e4dac8" />
+            </linearGradient>
+          </defs>
+
+          <!-- Ambient temple stone atmosphere -->
+          <rect x="0" y="0" width="1600" height="900" fill="url(#temple-ambient)" />
+          <rect x="0" y="0" width="1600" height="900" fill="url(#sanctuary-glow)" />
+
+          <!-- Whisper-soft coffered ceiling converging toward vanishing point -->
+          <polygon points="0,0 1600,0 1090,188 510,188" fill="#efe9dc" fill-opacity="0.65" stroke="rgba(128,114,96,0.22)" stroke-width="1" />
+          <line x1="210" y1="0" x2="600" y2="188" stroke="rgba(128,114,96,0.16)" stroke-width="1" />
+          <line x1="510" y1="0" x2="700" y2="188" stroke="rgba(128,114,96,0.16)" stroke-width="1" />
+          <line x1="800" y1="0" x2="800" y2="188" stroke="rgba(128,114,96,0.14)" stroke-width="1" />
+          <line x1="1090" y1="0" x2="900" y2="188" stroke="rgba(128,114,96,0.16)" stroke-width="1" />
+          <line x1="1390" y1="0" x2="1000" y2="188" stroke="rgba(128,114,96,0.16)" stroke-width="1" />
+          <line x1="150" y1="58" x2="1450" y2="58" stroke="rgba(128,114,96,0.14)" stroke-width="1" />
+          <line x1="340" y1="126" x2="1260" y2="126" stroke="rgba(128,114,96,0.14)" stroke-width="1" />
+
+          <!-- Soft receding marble hypostyle floor -->
+          <polygon points="0,900 1600,900 1090,575 510,575" fill="url(#soft-floor)" stroke="rgba(128,114,96,0.22)" stroke-width="1" />
+          <line x1="800" y1="575" x2="800" y2="900" stroke="rgba(128,114,96,0.15)" stroke-width="1" />
+          <line x1="705" y1="575" x2="500" y2="900" stroke="rgba(128,114,96,0.15)" stroke-width="1" />
+          <line x1="610" y1="575" x2="210" y2="900" stroke="rgba(128,114,96,0.15)" stroke-width="1" />
+          <line x1="895" y1="575" x2="1100" y2="900" stroke="rgba(128,114,96,0.15)" stroke-width="1" />
+          <line x1="990" y1="575" x2="1390" y2="900" stroke="rgba(128,114,96,0.15)" stroke-width="1" />
+          <line x1="455" y1="615" x2="1145" y2="615" stroke="rgba(128,114,96,0.14)" stroke-width="1" />
+          <line x1="365" y1="675" x2="1235" y2="675" stroke="rgba(128,114,96,0.14)" stroke-width="1" />
+          <line x1="230" y1="762" x2="1370" y2="762" stroke="rgba(128,114,96,0.15)" stroke-width="1" />
+
+          <!-- Soft sanctuary wall & warm sunlit aisle wash -->
+          <rect x="510" y="188" width="580" height="387" fill="#f3ede1" fill-opacity="0.55" stroke="rgba(128,114,96,0.18)" stroke-width="1" />
+          <polygon points="620,575 980,575 1190,900 410,900" fill="url(#sun-wash)" />
+
+          <!-- Soft receding inner sanctuary columns -->
+          <g stroke="rgba(128,114,96,0.22)" stroke-width="1">
+            <rect x="494" y="184" width="70" height="16" fill="#f3ede1" fill-opacity="0.78" />
+            <rect x="502" y="200" width="54" height="375" fill="url(#soft-column)" />
+            <line x1="520" y1="200" x2="520" y2="575" stroke="rgba(128,114,96,0.12)" />
+            <line x1="538" y1="200" x2="538" y2="575" stroke="rgba(128,114,96,0.12)" />
+            <rect x="490" y="575" width="78" height="16" fill="#e8dfd0" fill-opacity="0.72" />
+
+            <rect x="1036" y="184" width="70" height="16" fill="#f3ede1" fill-opacity="0.78" />
+            <rect x="1044" y="200" width="54" height="375" fill="url(#soft-column)" />
+            <line x1="1062" y1="200" x2="1062" y2="575" stroke="rgba(128,114,96,0.12)" />
+            <line x1="1080" y1="200" x2="1080" y2="575" stroke="rgba(128,114,96,0.12)" />
+            <rect x="1032" y="575" width="78" height="16" fill="#e8dfd0" fill-opacity="0.72" />
+          </g>
+
+          <!-- Soft midground hypostyle columns -->
+          <g stroke="rgba(128,114,96,0.24)" stroke-width="1.1">
+            <rect x="292" y="106" width="110" height="22" fill="#f4eee2" fill-opacity="0.78" />
+            <polygon points="300,128 394,128 386,144 308,144" fill="#ece3d4" fill-opacity="0.72" />
+            <rect x="308" y="144" width="78" height="534" fill="url(#soft-column)" />
+            <line x1="330" y1="144" x2="330" y2="678" stroke="rgba(128,114,96,0.13)" />
+            <line x1="347" y1="144" x2="347" y2="678" stroke="rgba(128,114,96,0.13)" />
+            <line x1="364" y1="144" x2="364" y2="678" stroke="rgba(128,114,96,0.13)" />
+            <rect x="290" y="678" width="114" height="24" fill="#e6dccb" fill-opacity="0.7" />
+
+            <rect x="1198" y="106" width="110" height="22" fill="#f4eee2" fill-opacity="0.78" />
+            <polygon points="1206,128 1300,128 1292,144 1214,144" fill="#ece3d4" fill-opacity="0.72" />
+            <rect x="1214" y="144" width="78" height="534" fill="url(#soft-column)" />
+            <line x1="1236" y1="144" x2="1236" y2="678" stroke="rgba(128,114,96,0.13)" />
+            <line x1="1253" y1="144" x2="1253" y2="678" stroke="rgba(128,114,96,0.13)" />
+            <line x1="1270" y1="144" x2="1270" y2="678" stroke="rgba(128,114,96,0.13)" />
+            <rect x="1196" y="678" width="114" height="24" fill="#e6dccb" fill-opacity="0.7" />
+          </g>
+
+          <!-- Soft wide foreground flank pillars -->
+          <g stroke="rgba(128,114,96,0.26)" stroke-width="1.2">
+            <rect x="36" y="18" width="160" height="30" fill="#f5efe4" fill-opacity="0.82" />
+            <polygon points="48,48 184,48 172,72 60,72" fill="#ece3d4" fill-opacity="0.74" />
+            <rect x="60" y="72" width="112" height="726" fill="url(#soft-column)" />
+            <line x1="88" y1="72" x2="88" y2="798" stroke="rgba(128,114,96,0.14)" />
+            <line x1="116" y1="72" x2="116" y2="798" stroke="rgba(128,114,96,0.14)" />
+            <line x1="144" y1="72" x2="144" y2="798" stroke="rgba(128,114,96,0.14)" />
+            <rect x="28" y="798" width="178" height="36" fill="#e6dccb" fill-opacity="0.72" />
+            <rect x="10" y="834" width="214" height="44" fill="#dfd4c1" fill-opacity="0.68" />
+
+            <rect x="1404" y="18" width="160" height="30" fill="#f5efe4" fill-opacity="0.82" />
+            <polygon points="1416,48 1552,48 1540,72 1428,72" fill="#ece3d4" fill-opacity="0.74" />
+            <rect x="1428" y="72" width="112" height="726" fill="url(#soft-column)" />
+            <line x1="1456" y1="72" x2="1456" y2="798" stroke="rgba(128,114,96,0.14)" />
+            <line x1="1484" y1="72" x2="1484" y2="798" stroke="rgba(128,114,96,0.14)" />
+            <line x1="1512" y1="72" x2="1512" y2="798" stroke="rgba(128,114,96,0.14)" />
+            <rect x="1394" y="798" width="178" height="36" fill="#e6dccb" fill-opacity="0.72" />
+            <rect x="1376" y="834" width="214" height="44" fill="#dfd4c1" fill-opacity="0.68" />
+          </g>
+        </svg>
+
+        <!-- Object 1: Left Foreground (Pillar Base) — Classical Parchment Scroll -->
+        <button
+          type="button"
+          class="gateway-object"
+          data-content-id="scroll"
+          data-active="false"
+          aria-expanded="false"
+          aria-controls="gateway-modal"
+          aria-label="Open chapter: The Red Queen’s Race"
+        >
+          <svg class="gateway-object-svg" viewBox="0 0 260 155" aria-hidden="true">
+            <defs>
+              <linearGradient id="parchment-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fbf5e8" />
+                <stop offset="55%" stop-color="#f3e6cc" />
+                <stop offset="100%" stop-color="#e5d3b2" />
+              </linearGradient>
+              <linearGradient id="roller-fill" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#d4bd98" />
+                <stop offset="45%" stop-color="#f2e4ca" />
+                <stop offset="100%" stop-color="#bfa57d" />
+              </linearGradient>
+            </defs>
+            <!-- Soft ambient ground shadow -->
+            <ellipse cx="130" cy="138" rx="108" ry="12" fill="rgba(47,42,36,0.15)" />
+            <!-- Unfurled classical parchment sheet -->
+            <path d="M46,34 C100,26 160,26 214,34 C220,62 220,92 214,120 C160,128 100,128 46,120 C52,92 52,62 46,34 Z" fill="url(#parchment-fill)" stroke="#2f2a24" stroke-width="2.4" />
+            <!-- Subtle inner border ruling -->
+            <path d="M58,43 C104,37 156,37 202,43 L202,111 C156,117 104,117 58,111 Z" fill="none" stroke="rgba(140,90,50,0.28)" stroke-width="1.2" />
+            <!-- Left turned wooden finial & scroll roller -->
+            <rect x="33" y="14" width="8" height="126" rx="4" fill="#8c5a32" stroke="#2f2a24" stroke-width="1.8" />
+            <rect x="24" y="22" width="26" height="110" rx="13" fill="url(#roller-fill)" stroke="#2f2a24" stroke-width="2.4" />
+            <ellipse cx="37" cy="24" rx="10" ry="5" fill="#d9c4a1" stroke="#2f2a24" stroke-width="1.6" />
+            <ellipse cx="37" cy="130" rx="10" ry="5" fill="#c7ae87" stroke="#2f2a24" stroke-width="1.6" />
+            <!-- Right turned wooden finial & scroll roller -->
+            <rect x="219" y="14" width="8" height="126" rx="4" fill="#8c5a32" stroke="#2f2a24" stroke-width="1.8" />
+            <rect x="210" y="22" width="26" height="110" rx="13" fill="url(#roller-fill)" stroke="#2f2a24" stroke-width="2.4" />
+            <ellipse cx="223" cy="24" rx="10" ry="5" fill="#d9c4a1" stroke="#2f2a24" stroke-width="1.6" />
+            <ellipse cx="223" cy="130" rx="10" ry="5" fill="#c7ae87" stroke="#2f2a24" stroke-width="1.6" />
+            <!-- Editorial script lines -->
+            <line x1="72" y1="58" x2="188" y2="58" stroke="#5b4e40" stroke-width="2.4" stroke-linecap="round" />
+            <line x1="72" y1="72" x2="182" y2="72" stroke="#6f6050" stroke-width="2.1" stroke-linecap="round" />
+            <line x1="72" y1="86" x2="164" y2="86" stroke="#6f6050" stroke-width="2.1" stroke-linecap="round" />
+            <line x1="72" y1="100" x2="138" y2="100" stroke="#7d6e5d" stroke-width="2" stroke-linecap="round" />
+            <!-- Ribbon tails & terracotta wax seal -->
+            <path d="M178,104 L170,132 L179,126 L186,133 L186,104 Z" fill="#9c4228" stroke="#2f2a24" stroke-width="1.4" />
+            <circle cx="182" cy="98" r="12" fill="#b44f32" stroke="#2f2a24" stroke-width="1.8" />
+            <circle cx="182" cy="98" r="7" fill="none" stroke="rgba(251,245,232,0.55)" stroke-width="1.3" />
+          </svg>
+          <span class="gateway-caption">The Red Queen’s Race</span>
+        </button>
+
+        <!-- Object 2: Center Focal Point — Open Sunlit Archway -->
+        <button
+          type="button"
+          class="gateway-object"
+          data-content-id="archway"
+          data-active="false"
+          aria-expanded="false"
+          aria-controls="gateway-modal"
+          aria-label="Open chapter: Two Historic Gateways"
+        >
+          <svg class="gateway-object-svg" viewBox="0 0 260 250" aria-hidden="true">
+            <defs>
+              <linearGradient id="arch-sunlight" x1="0.5" y1="0" x2="0.5" y2="1">
+                <stop offset="0%" stop-color="#fffdf4" />
+                <stop offset="52%" stop-color="#f9e9c4" />
+                <stop offset="100%" stop-color="#e9cda0" />
+              </linearGradient>
+              <linearGradient id="arch-stone" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f6f0e4" />
+                <stop offset="60%" stop-color="#e8decb" />
+                <stop offset="100%" stop-color="#d4c6b0" />
+              </linearGradient>
+            </defs>
+            <!-- Ground shadow beneath threshold -->
+            <ellipse cx="130" cy="240" rx="116" ry="8" fill="rgba(47,42,36,0.14)" />
+            <!-- Outer monumental stone portal -->
+            <path d="M26,232 L26,112 A104,104 0 0 1 234,112 L234,232 Z" fill="url(#arch-stone)" stroke="#2f2a24" stroke-width="2.5" />
+            <!-- Flanking carved pilaster grooves -->
+            <line x1="40" y1="118" x2="40" y2="226" stroke="rgba(47,42,36,0.28)" stroke-width="1.3" />
+            <line x1="220" y1="118" x2="220" y2="226" stroke="rgba(47,42,36,0.28)" stroke-width="1.3" />
+            <!-- Inner sunlit aperture -->
+            <path d="M54,232 L54,114 A76,76 0 0 1 206,114 L206,232 Z" fill="url(#arch-sunlight)" stroke="#2f2a24" stroke-width="2.3" />
+            <!-- Keystone & radial voussoir joints -->
+            <polygon points="118,8 142,8 138,39 122,39" fill="#e5d9c4" stroke="#2f2a24" stroke-width="2" />
+            <line x1="84" y1="20" x2="96" y2="45" stroke="#5d5245" stroke-width="1.6" />
+            <line x1="176" y1="20" x2="164" y2="45" stroke="#5d5245" stroke-width="1.6" />
+            <line x1="46" y1="56" x2="68" y2="72" stroke="#5d5245" stroke-width="1.6" />
+            <line x1="214" y1="56" x2="192" y2="72" stroke="#5d5245" stroke-width="1.6" />
+            <line x1="26" y1="112" x2="54" y2="112" stroke="#5d5245" stroke-width="1.6" />
+            <line x1="206" y1="112" x2="234" y2="112" stroke="#5d5245" stroke-width="1.6" />
+            <!-- Radiant sun & distant horizon beyond the one-way gateway -->
+            <circle cx="130" cy="116" r="30" fill="#ffffff" opacity="0.72" />
+            <circle cx="130" cy="116" r="18" fill="#fffdf6" opacity="0.96" />
+            <path d="M56,174 Q94,160 130,170 T204,168 L204,230 L56,230 Z" fill="#dfc89f" opacity="0.58" />
+            <line x1="56" y1="178" x2="204" y2="178" stroke="#8f7a5c" stroke-width="1.5" />
+            <!-- Perspective sunlit path crossing the threshold -->
+            <polygon points="116,178 144,178 186,230 74,230" fill="#fff7e2" opacity="0.62" />
+            <!-- Stepped marble threshold -->
+            <rect x="16" y="222" width="228" height="14" rx="2" fill="#dfd3bf" stroke="#2f2a24" stroke-width="2.2" />
+          </svg>
+          <span class="gateway-caption">Two Historic Gateways</span>
+        </button>
+
+        <!-- Object 3: Right Midground — Wall-Hanging Polished Bronze Mirror -->
+        <button
+          type="button"
+          class="gateway-object"
+          data-content-id="mirror"
+          data-active="false"
+          aria-expanded="false"
+          aria-controls="gateway-modal"
+          aria-label="Open chapter: The Next Gateway?"
+        >
+          <svg class="gateway-object-svg" viewBox="0 0 190 212" aria-hidden="true">
+            <defs>
+              <linearGradient id="bronze-rim" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#d4a36a" />
+                <stop offset="48%" stop-color="#a2703d" />
+                <stop offset="100%" stop-color="#6c4520" />
+              </linearGradient>
+              <linearGradient id="mirror-face" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fffdf8" />
+                <stop offset="42%" stop-color="#eae4d8" />
+                <stop offset="78%" stop-color="#d2c9b9" />
+                <stop offset="100%" stop-color="#bfb4a2" />
+              </linearGradient>
+            </defs>
+            <!-- Wall-hanging bronze hook & cord -->
+            <line x1="95" y1="18" x2="54" y2="70" stroke="#7c532a" stroke-width="2.4" stroke-linecap="round" />
+            <line x1="95" y1="18" x2="136" y2="70" stroke="#7c532a" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="95" cy="18" r="8" fill="url(#bronze-rim)" stroke="#2f2a24" stroke-width="2" />
+            <circle cx="95" cy="18" r="3" fill="#f6efe2" />
+            <!-- Soft offset wall cast shadow behind hanging mirror -->
+            <circle cx="99" cy="134" r="72" fill="rgba(47,42,36,0.14)" />
+            <!-- Top hanging clasp ring -->
+            <circle cx="95" cy="52" r="9" fill="none" stroke="#8a5c2e" stroke-width="3.2" />
+            <rect x="89" y="55" width="12" height="9" rx="2" fill="url(#bronze-rim)" stroke="#2f2a24" stroke-width="1.6" />
+            <!-- Circular hammered bronze mirror bezel -->
+            <circle cx="95" cy="128" r="70" fill="url(#bronze-rim)" stroke="#2f2a24" stroke-width="2.6" />
+            <circle cx="95" cy="128" r="61" fill="none" stroke="rgba(255,246,228,0.48)" stroke-width="1.6" stroke-dasharray="3 4" />
+            <!-- Polished reflective disc -->
+            <circle cx="95" cy="128" r="55" fill="url(#mirror-face)" stroke="#2f2a24" stroke-width="2.1" />
+            <!-- Specular diagonal light reflections -->
+            <line x1="58" y1="104" x2="104" y2="85" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round" opacity="0.92" />
+            <line x1="52" y1="133" x2="126" y2="99" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity="0.72" />
+            <line x1="76" y1="164" x2="132" y2="138" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.55" />
+          </svg>
+          <span class="gateway-caption">The Next Gateway?</span>
+        </button>
+      </div>
+
+      <p class="gateway-hint">Select a chapter in the temple hall to read its inquiry.</p>
     </section>
+
+    <!-- Canonical modal copy embedded directly in /strategist/ and loaded by content ID -->
+    <div class="gateway-sources" hidden>
+      <article data-gateway-content="scroll" data-eyebrow="Chapter I · The Red Queen’s Race">
+        <h2 data-gateway-title>The Red Queen’s Race: A Diagnosis of Technological &amp; Scientific Stagnation</h2>
+        <div data-gateway-body>
+          <p>Pop culture in the 1980s, from Back to the Future 2 to The Terminator, envisioned the 2010s - 2020s defined by flying cars, clean fusion, and almighty robots. Instead, innovation pivoted to digital entertainment and administrative software. Despite the illusion of rapid change driven by digital technology, fundamental progress across the physical sciences and macro-economics has entered a structural plateau for decades. In <em>Alice in Wonderland: Through the Looking-Glass</em>, the Red Queen tells Alice she must run as fast as she can just to stay in the same place. Today, modern innovation faces this exact dynamic.</p>
+          <p>Economist Tyler Cowen observed in <em>The Great Stagnation</em> that modern society has picked the "low-hanging fruit" of land, education, and basic fossil-fueled efficiency. Robert Gordon further demonstrates in <em>The Rise and Fall of American Growth</em> that the transformative impact of the Second Industrial Revolution—electricity, sanitation, and the internal combustion engine—remains unmatched by digital communications.</p>
+          <p>This slowdown is measurable. Research by Bloom et al. (<em>Are Ideas Getting Harder to Find?</em>) shows that research productivity declines across sectors; maintaining technological momentum requires vastly larger scientific workforces than a generation ago. In pharmacology, Eroom’s Law observes that drug discovery costs double every nine years. In physics, major theoretical paradigms have remained static for half a century, a dynamic memorably caricatured in The Big Bang Theory episode “The Retraction Reaction” (S11E2).</p>
+          <p>Before we can architect the future, we must recognize our current condition: we are running at full speed on an institutional and physical treadmill.</p>
+        </div>
+      </article>
+
+      <article data-gateway-content="archway" data-eyebrow="Chapter II · Two Historic Gateways">
+        <h2 data-gateway-title>The Archway: Historical One-Way Gateways</h2>
+        <div data-gateway-body>
+          <p>Human history is shaped by energy bottlenecks. In nature, caloric availability follows a bell-shaped distribution curve across both space and time. Spatially, deserts offer almost nothing, most ecosystems provide a modest baseline, and rare pockets, like river deltas, yield abundance. Temporally, deep winter starves, most seasons offer steady baseline yields, and brief windows, like annual salmon runs, deliver sudden windfalls. Early humans gravitated toward these peaks, yet the natural density of available calories across space and time capped population growth.</p>
+          <p>The Agricultural Gateway broke this first ceiling across both dimensions. Early farming did not make food reliable; weather, blights, and predators regularly triggered waves of famine. What mattered was manufacturing high-density surpluses and converting them into storable calories, dry cereal grains that flattened seasonal troughs and transcended local foraging limits. Those periodic bursts of concentrated abundance drove rapid population expansion. Once numbers scaled to that surplus, and cleared landscapes erased the wild fallback, returning to foraging became impossible without catastrophic loss of life.</p>
+          <p>With calories locked in, kinetic energy became the next bottleneck. Agrarian civilizations had the imagination to conceive projects on a grand scale, and by forcibly pooling human and animal muscle they realized some of them: the Pyramids, the Great Wall, the Roman aqueducts. But most such projects were not feasible. And the immense cost of the projects that were realized drew massive resources away from improving the everyday life of most people.</p>
+          <p>The Mechanical Engine Gateway shattered this second limit. Like calories, the kinetic power found in nature has a ceiling: human and animal muscle, wind, and water each deliver only so much. Mechanical engines transcended those natural limits, unlocking the housing, supply chains, and material abundance we depend on today.</p>
+          <p>What defines a One-Way Gateway?</p>
+          <ul>
+            <li><strong>Usable Energy, Not Ingenuity, Is the Bottleneck:</strong> Breakthroughs occur when physical, biological, and organizational constraints on energy concentration are broken across space and time.</li>
+            <li><strong>Emergent Worlds:</strong> Surpluses exempt people from survival labor. Agriculture birthed civilization—politics, trade, religion, the Epic of Gilgamesh, the Mahabharata, the Mona Lisa. Mechanical engines scaled those roles by an order of magnitude while creating mass healthcare, modern science, global travel, and universal education.</li>
+            <li><strong>Demographic Ratchets:</strong> Both gateways expanded population irreversibly, but through opposite mechanisms: agriculture roughly doubled fertility rates, while industrialization lowered fertility yet doubled lifespans by eliminating most causes of early death.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article data-gateway-content="mirror" data-eyebrow="Chapter III · The Next Gateway?">
+        <h2 data-gateway-title>The Mirror: The Reflective Horizon</h2>
+        <div data-gateway-body>
+          <p>If agriculture broke the caloric ceiling and mechanical engines broke the kinetic ceiling, the Red Queen’s Race reveals a third barrier: <strong>complexity</strong>. Today’s hardest challenges—urban congestion, neurodegenerative disease, economic inequality, climate change—are high-dimensional problems. We are no longer short on raw energy; the problem to solve now is where to apply it in a way that truly pays off. We know burning fossil fuels threatens future prosperity, for example, yet we have not found a solution that protects our current flourishing and enables future wellbeing at the same time. Because we cannot hold all of these moving parts in view at once, we solve complex problems by reducing their dimensions and breaking them into smaller stages we can handle, an approach that usually leaves us with suboptimal solutions.</p>
+          <p>Artificial intelligence tests whether this third ceiling can finally be broken. By moving beyond the limits of human working memory, machine intelligence can navigate complex solution spaces no single mind or committee could hold at once.</p>
+          <p>Yet whether AI becomes the next One-Way Gateway remains an open question. It faces a fork:</p>
+          <ul>
+            <li><strong>Accelerated Reductionism:</strong> Optimizing narrow, simplified targets at machine speed—flooding the world with complex-looking AI slop of little real value and locking us into today’s slow, linear growth.</li>
+            <li><strong>High-Dimensional Synthesis:</strong> Engaging complex physical and biological systems in their full richness—unlocking genuine breakthroughs that staged, piecemeal approaches cannot reach.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
   </main>
+
+  <!-- Modal Overlay -->
+  <div
+    id="gateway-modal"
+    class="gateway-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="gateway-modal-title"
+    data-open="false"
+    hidden
+  >
+    <div class="gateway-modal-panel">
+      <div class="gateway-modal-header">
+        <div>
+          <p id="gateway-modal-eyebrow" class="gateway-modal-eyebrow"></p>
+          <h2 id="gateway-modal-title" class="gateway-modal-title"></h2>
+        </div>
+        <button
+          type="button"
+          id="gateway-modal-close"
+          class="gateway-modal-close"
+          aria-label="Close modal"
+        >&times;</button>
+      </div>
+      <div id="gateway-modal-body" class="gateway-modal-body"></div>
+    </div>
+  </div>
 </body>
 </html>
