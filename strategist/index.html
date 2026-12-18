@@ -139,8 +139,8 @@
     }
     .gateway-object[data-content-id="mirror"] {
       left: 81.5%;
-      top: 56%;
-      width: 29%;
+      top: 49%;
+      width: 28%;
       z-index: 2;
     }
     .gateway-object-svg {
@@ -153,14 +153,15 @@
       font-family: var(--font-sans);
       font-size: 0.76rem;
       font-weight: 600;
-      letter-spacing: 0.09em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      white-space: nowrap;
+      text-align: center;
+      line-height: 1.25;
       color: var(--stone-line);
       background: rgba(249, 246, 239, 0.9);
       border: 1px solid rgba(47, 42, 36, 0.18);
       border-radius: 999px;
-      padding: 0.26rem 0.74rem;
+      padding: 0.28rem 0.78rem;
       box-shadow: 0 3px 10px rgba(31, 30, 27, 0.07);
       transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
     }
@@ -506,7 +507,7 @@
           data-active="false"
           aria-expanded="false"
           aria-controls="gateway-modal"
-          aria-label="Open The Red Queen’s Race: Classical Parchment Scroll"
+          aria-label="Open chapter: The Red Queen’s Race"
         >
           <svg class="gateway-object-svg" viewBox="0 0 260 155" aria-hidden="true">
             <defs>
@@ -547,7 +548,7 @@
             <circle cx="182" cy="98" r="12" fill="#b44f32" stroke="#2f2a24" stroke-width="1.8" />
             <circle cx="182" cy="98" r="7" fill="none" stroke="rgba(251,245,232,0.55)" stroke-width="1.3" />
           </svg>
-          <span class="gateway-caption">I · Scroll</span>
+          <span class="gateway-caption">The Red Queen’s Race</span>
         </button>
 
         <!-- Object 2: Center Focal Point — Open Sunlit Archway -->
@@ -558,7 +559,7 @@
           data-active="false"
           aria-expanded="false"
           aria-controls="gateway-modal"
-          aria-label="Open The Archway: Historical One-Way Gateways"
+          aria-label="Open chapter: Two Historic Gateways"
         >
           <svg class="gateway-object-svg" viewBox="0 0 260 250" aria-hidden="true">
             <defs>
@@ -600,10 +601,10 @@
             <!-- Stepped marble threshold -->
             <rect x="16" y="222" width="228" height="14" rx="2" fill="#dfd3bf" stroke="#2f2a24" stroke-width="2.2" />
           </svg>
-          <span class="gateway-caption">II · Archway</span>
+          <span class="gateway-caption">Two Historic Gateways</span>
         </button>
 
-        <!-- Object 3: Right Midground — Polished Bronze Mirror -->
+        <!-- Object 3: Right Midground — Wall-Hanging Polished Bronze Mirror -->
         <button
           type="button"
           class="gateway-object"
@@ -611,9 +612,9 @@
           data-active="false"
           aria-expanded="false"
           aria-controls="gateway-modal"
-          aria-label="Open The Mirror: The Reflective Horizon"
+          aria-label="Open chapter: The Next Gateway?"
         >
-          <svg class="gateway-object-svg" viewBox="0 0 210 190" aria-hidden="true">
+          <svg class="gateway-object-svg" viewBox="0 0 190 212" aria-hidden="true">
             <defs>
               <linearGradient id="bronze-rim" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#d4a36a" />
@@ -627,38 +628,36 @@
                 <stop offset="100%" stop-color="#bfb4a2" />
               </linearGradient>
             </defs>
-            <!-- Soft ambient ground shadow -->
-            <ellipse cx="105" cy="178" rx="64" ry="9" fill="rgba(47,42,36,0.15)" />
-            <!-- Stepped classical bronze pedestal -->
-            <rect x="55" y="164" width="100" height="12" rx="3" fill="url(#bronze-rim)" stroke="#2f2a24" stroke-width="2.2" />
-            <rect x="70" y="152" width="70" height="12" rx="2" fill="#ba8952" stroke="#2f2a24" stroke-width="2" />
-            <rect x="97" y="124" width="16" height="28" fill="url(#bronze-rim)" stroke="#2f2a24" stroke-width="2" />
-            <!-- Sculptural bronze lyre support arms -->
-            <path d="M40,78 C38,118 66,134 105,134 C144,134 172,118 170,78" fill="none" stroke="#744b23" stroke-width="5.5" stroke-linecap="round" />
-            <path d="M40,78 C38,118 66,134 105,134 C144,134 172,118 170,78" fill="none" stroke="#c7955c" stroke-width="2" stroke-linecap="round" />
-            <!-- Side pivot finials -->
-            <circle cx="40" cy="76" r="6" fill="#c7955c" stroke="#2f2a24" stroke-width="1.8" />
-            <circle cx="170" cy="76" r="6" fill="#c7955c" stroke="#2f2a24" stroke-width="1.8" />
+            <!-- Wall-hanging bronze hook & cord -->
+            <line x1="95" y1="18" x2="54" y2="70" stroke="#7c532a" stroke-width="2.4" stroke-linecap="round" />
+            <line x1="95" y1="18" x2="136" y2="70" stroke="#7c532a" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="95" cy="18" r="8" fill="url(#bronze-rim)" stroke="#2f2a24" stroke-width="2" />
+            <circle cx="95" cy="18" r="3" fill="#f6efe2" />
+            <!-- Soft offset wall cast shadow behind hanging mirror -->
+            <circle cx="99" cy="134" r="72" fill="rgba(47,42,36,0.14)" />
+            <!-- Top hanging clasp ring -->
+            <circle cx="95" cy="52" r="9" fill="none" stroke="#8a5c2e" stroke-width="3.2" />
+            <rect x="89" y="55" width="12" height="9" rx="2" fill="url(#bronze-rim)" stroke="#2f2a24" stroke-width="1.6" />
             <!-- Circular hammered bronze mirror bezel -->
-            <circle cx="105" cy="74" r="62" fill="url(#bronze-rim)" stroke="#2f2a24" stroke-width="2.5" />
-            <circle cx="105" cy="74" r="54" fill="none" stroke="rgba(255,246,228,0.45)" stroke-width="1.5" stroke-dasharray="3 4" />
+            <circle cx="95" cy="128" r="70" fill="url(#bronze-rim)" stroke="#2f2a24" stroke-width="2.6" />
+            <circle cx="95" cy="128" r="61" fill="none" stroke="rgba(255,246,228,0.48)" stroke-width="1.6" stroke-dasharray="3 4" />
             <!-- Polished reflective disc -->
-            <circle cx="105" cy="74" r="49" fill="url(#mirror-face)" stroke="#2f2a24" stroke-width="2" />
+            <circle cx="95" cy="128" r="55" fill="url(#mirror-face)" stroke="#2f2a24" stroke-width="2.1" />
             <!-- Specular diagonal light reflections -->
-            <line x1="72" y1="52" x2="112" y2="36" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.92" />
-            <line x1="66" y1="78" x2="132" y2="48" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.72" />
-            <line x1="88" y1="106" x2="138" y2="82" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.55" />
+            <line x1="58" y1="104" x2="104" y2="85" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round" opacity="0.92" />
+            <line x1="52" y1="133" x2="126" y2="99" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity="0.72" />
+            <line x1="76" y1="164" x2="132" y2="138" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.55" />
           </svg>
-          <span class="gateway-caption">III · Mirror</span>
+          <span class="gateway-caption">The Next Gateway?</span>
         </button>
       </div>
 
-      <p class="gateway-hint">Select the Scroll, the Archway, or the Mirror to open each inquiry.</p>
+      <p class="gateway-hint">Select a chapter in the temple hall to read its inquiry.</p>
     </section>
 
     <!-- Canonical modal copy embedded directly in /strategist/ and loaded by content ID -->
     <div class="gateway-sources" hidden>
-      <article data-gateway-content="scroll" data-eyebrow="I · The Scroll">
+      <article data-gateway-content="scroll" data-eyebrow="Chapter I · The Red Queen’s Race">
         <h2 data-gateway-title>The Red Queen’s Race: A Diagnosis of Technological &amp; Scientific Stagnation</h2>
         <div data-gateway-body>
           <p>Pop culture in the 1980s, from Back to the Future 2 to The Terminator, envisioned the 2010s - 2020s defined by flying cars, clean fusion, and almighty robots. Instead, innovation pivoted to digital entertainment and administrative software. Despite the illusion of rapid change driven by digital technology, fundamental progress across the physical sciences and macro-economics has entered a structural plateau for decades. In <em>Alice in Wonderland: Through the Looking-Glass</em>, the Red Queen tells Alice she must run as fast as she can just to stay in the same place. Today, modern innovation faces this exact dynamic.</p>
@@ -668,7 +667,7 @@
         </div>
       </article>
 
-      <article data-gateway-content="archway" data-eyebrow="II · The Archway">
+      <article data-gateway-content="archway" data-eyebrow="Chapter II · Two Historic Gateways">
         <h2 data-gateway-title>The Archway: Historical One-Way Gateways</h2>
         <div data-gateway-body>
           <p>Human history is shaped by energy bottlenecks. In nature, caloric availability follows a bell-shaped distribution curve across both space and time. Spatially, deserts offer almost nothing, most ecosystems provide a modest baseline, and rare pockets, like river deltas, yield abundance. Temporally, deep winter starves, most seasons offer steady baseline yields, and brief windows, like annual salmon runs, deliver sudden windfalls. Early humans gravitated toward these peaks, yet the natural density of available calories across space and time capped population growth.</p>
@@ -684,7 +683,7 @@
         </div>
       </article>
 
-      <article data-gateway-content="mirror" data-eyebrow="III · The Mirror">
+      <article data-gateway-content="mirror" data-eyebrow="Chapter III · The Next Gateway?">
         <h2 data-gateway-title>The Mirror: The Reflective Horizon</h2>
         <div data-gateway-body>
           <p>If agriculture broke the caloric ceiling and mechanical engines broke the kinetic ceiling, the Red Queen’s Race reveals a third barrier: <strong>complexity</strong>. Today’s hardest challenges—urban congestion, neurodegenerative disease, economic inequality, climate change—are high-dimensional problems. We are no longer short on raw energy; the problem to solve now is where to apply it in a way that truly pays off. We know burning fossil fuels threatens future prosperity, for example, yet we have not found a solution that protects our current flourishing and enables future wellbeing at the same time. Because we cannot hold all of these moving parts in view at once, we solve complex problems by reducing their dimensions and breaking them into smaller stages we can handle, an approach that usually leaves us with suboptimal solutions.</p>

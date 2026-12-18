@@ -43,11 +43,11 @@ def test_next_gateway_replaces_coming_soon_with_temple_scene_and_three_objects()
         "Expected 9:16 mobile portrait aspect ratio inside max-width: 768px"
     )
 
-    # Three interactive objects with percentage positioning, SVG icons, and subtle captions
+    # Three interactive objects with percentage positioning, SVG icons, and chapter captions
     for cid, caption in (
-        ("scroll", "I · Scroll"),
-        ("archway", "II · Archway"),
-        ("mirror", "III · Mirror"),
+        ("scroll", "The Red Queen’s Race"),
+        ("archway", "Two Historic Gateways"),
+        ("mirror", "The Next Gateway?"),
     ):
         btn_re = re.compile(
             rf'<button\b[^>]*data-content-id="{cid}"[^>]*>(.*?)</button>',
@@ -56,7 +56,12 @@ def test_next_gateway_replaces_coming_soon_with_temple_scene_and_three_objects()
         m = btn_re.search(html)
         assert m, f"Missing interactive trigger button for '{cid}'"
         assert "<svg" in m.group(1), f"Trigger '{cid}' should render an SVG object"
-        assert caption in m.group(1), f"Trigger '{cid}' missing subtle caption '{caption}'"
+        assert caption in m.group(1), f"Trigger '{cid}' missing chapter caption '{caption}'"
+        if cid == "mirror":
+            assert "pedestal" not in m.group(1).lower(), "Mirror should hang on the wall with no stand/pedestal"
+            assert "wall-hook" in m.group(1) or "hanging" in m.group(1).lower(), (
+                "Mirror SVG should include wall-hanging mount/cord"
+            )
         assert re.search(
             rf'\[data-content-id="{cid}"\][^{{]*\{{[^}}]*left:\s*\d+(?:\.\d+)?%[^}}]*top:\s*\d+(?:\.\d+)?%',
             html,
