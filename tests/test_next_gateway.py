@@ -340,9 +340,12 @@ assert.strictEqual(mockDoc.body.getAttribute("data-modal-open"), null);
 assert.strictEqual(triggers[0].getAttribute("data-active"), "false");
 assert.strictEqual(focusedEl, triggers[0]);
 
-// Click archway then X close button
+// Click archway -> clears prior scroll body, resets scrollTop, then X close button
 triggers[1].dispatch("click");
 assert.strictEqual(modalTitle.textContent, "Archway Title");
+assert.strictEqual(modalBody.childNodes.length, 1);
+assert.strictEqual(modalBody.childNodes[0].textContent, "Archway paragraph");
+assert.strictEqual(modalBody.scrollTop, 0);
 closeBtn.dispatch("click");
 assert.strictEqual(modal.hidden, true);
 assert.strictEqual(focusedEl, triggers[1]);
