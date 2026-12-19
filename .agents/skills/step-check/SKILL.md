@@ -39,8 +39,8 @@ recommendation does not.
    laptop). Where there is no subagent tool, answer the brief yourself in
    writing before the ask; that is weaker, so say you did it that way.
 3. **Act on what comes back.** Do what it says you can do. Build what it
-   says can be built where the data is, if that is inside the story in
-   focus; otherwise write it as a story and tell N. Drop what needs
+   says can be built where the data is, if that is inside the story you
+   are building; otherwise write it as a story and tell N. Drop what needs
    nothing. A line it leaves on N. that you still think is wrong: say so,
    don't overrule it silently.
 4. **Send N. only what is left**, each line as a task (verb first, what
