@@ -267,30 +267,10 @@
     gap: 0.35rem;
   }
 
-  .ab-switcher {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.15rem;
-    padding: 0.16rem;
-    border: 1px solid var(--rule-strong);
-    border-radius: 999px;
-    background: var(--surface-elevated);
-  }
-
-  .ab-label {
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--muted);
-    padding: 0 0.4rem 0 0.5rem;
-  }
-
-  .ab-btn,
   .utility-btn {
     appearance: none;
-    border: 1px solid transparent;
-    background: transparent;
+    border: 1px solid var(--rule);
+    background: var(--surface-elevated);
     color: var(--muted);
     font-family: var(--font-sans);
     font-size: 0.75rem;
@@ -301,41 +281,20 @@
     transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
   }
 
-  .ab-btn {
-    padding: 0.2rem 0.52rem;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-  }
-
-  .utility-btn {
-    border-color: var(--rule);
-    background: var(--surface-elevated);
-  }
-
-  .ab-btn:hover,
   .utility-btn:hover {
     color: var(--ink);
     border-color: var(--rule-strong);
   }
 
-  .ab-btn:focus-visible,
   .utility-btn:focus-visible {
     outline: 2px solid var(--amber);
     outline-offset: 2px;
   }
 
-  .ab-btn.is-active,
   .utility-btn.is-active {
     background: var(--ink);
     color: var(--surface-solid);
     border-color: var(--ink);
-  }
-
-  .utility-divider {
-    width: 1px;
-    height: 1rem;
-    background: var(--rule-strong);
-    margin: 0 0.15rem;
   }
 
   /* ── 3. Unified Desktop Split Stage (>= 1024px) ── */
@@ -1166,7 +1125,7 @@
   }
 </style>
 </head>
-<body data-subview-mode="town" data-sky="helios" data-active-headline="A">
+<body data-subview-mode="town" data-sky="helios">
 
 <!-- ── Quiet Top Utility Bar ── -->
 <header class="site-header" role="banner">
@@ -1176,13 +1135,7 @@
       <span class="brand-sub">Polis of Ideas</span>
     </button>
 
-    <nav class="utility-nav" aria-label="Site controls and prototype switches">
-      <div class="ab-switcher" role="group" aria-label="Hero headline A/B test">
-        <span class="ab-label">Headline</span>
-        <button type="button" class="ab-btn is-active" data-headline-variant="A" aria-pressed="true" title="Candidate A: Constraint thesis">A</button>
-        <button type="button" class="ab-btn" data-headline-variant="B" aria-pressed="false" title="Candidate B: Capability thesis">B</button>
-      </div>
-      <span class="utility-divider" aria-hidden="true"></span>
+    <nav class="utility-nav" aria-label="Site controls">
       <button type="button" class="utility-btn is-active" data-subview-select="town" aria-pressed="true">
         Polis
       </button>

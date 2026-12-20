@@ -10,10 +10,6 @@
     hero: {
       eyebrow: "AI ERA · A POLIS OF IDEAS",
       headline: "What happens when intelligence is no longer our primary constraint?",
-      headlineVariants: {
-        A: "What happens when intelligence is no longer our primary constraint?",
-        B: "How do we shape the AI era to expand human capability rather than merely automate human activity?"
-      },
       subheadline:
         "Four lenses on one civilizational shift—history, ethical design, Stoic flourishing, and the craft of work.",
       prompt: "Start with a question—or explore the Polis below."
@@ -231,7 +227,6 @@
       mode: "lab",
       subview: "town",
       sky: "helios",
-      headlineVariant: "A",
       mapCollapsed: false,
       activeChamber: null,
       highlightedChamber: null,
@@ -247,16 +242,12 @@
         : state.hoveredBuilding;
       var activeBld = state.activeChamber ? BUILDINGS[state.activeChamber] : null;
       var previewBld = focusedId ? BUILDINGS[focusedId] : null;
-      var headline =
-        HOMEPAGE_CONFIG.hero.headlineVariants[state.headlineVariant] ||
-        HOMEPAGE_CONFIG.hero.headline;
 
       return {
         mode: state.mode,
         subview: state.subview,
         sky: state.sky,
-        headlineVariant: state.headlineVariant,
-        heroHeadline: headline,
+        heroHeadline: HOMEPAGE_CONFIG.hero.headline,
         mapCollapsed: state.mapCollapsed,
         activeChamber: state.activeChamber,
         highlightedChamber: state.highlightedChamber,
@@ -281,14 +272,6 @@
       if (nextSubview === "cards") {
         state.hoveredBuilding = null;
       }
-      return getState();
-    }
-
-    function setHeadlineVariant(variant) {
-      if (variant !== "A" && variant !== "B") {
-        return getState();
-      }
-      state.headlineVariant = variant;
       return getState();
     }
 
@@ -384,7 +367,6 @@
       ROUTE_TO_BUILDING: ROUTE_TO_BUILDING,
       getState: getState,
       setSubview: setSubview,
-      setHeadlineVariant: setHeadlineVariant,
       toggleSky: toggleSky,
       toggleMapCollapsed: toggleMapCollapsed,
       hoverBuilding: hoverBuilding,
@@ -403,7 +385,6 @@
     }
     var ctrl = createLabController();
     var subviewButtons = doc.querySelectorAll("[data-subview-select]");
-    var headlineButtons = doc.querySelectorAll("[data-headline-variant]");
     var buildingNodes = doc.querySelectorAll("[data-building-id]");
     var questionItems = doc.querySelectorAll("[data-question-building]");
     var visitButtons = doc.querySelectorAll("[data-visit-building]");
@@ -413,7 +394,6 @@
     var resetCamButtons = doc.querySelectorAll("[data-reset-camera]");
 
     var skyToggleBtn = doc.getElementById("sky-toggle-btn");
-    var heroHeadlineEl = doc.getElementById("hero-headline");
     var mobileMapToggleBtn = doc.getElementById("mobile-map-toggle");
     var polisStageCol = doc.getElementById("polis-stage-column");
     var mapSvgEl = doc.getElementById("citadel-town-map");
@@ -451,11 +431,6 @@
       var current = ctrl.getState();
       doc.body.setAttribute("data-subview-mode", current.subview);
       doc.body.setAttribute("data-sky", current.sky);
-      doc.body.setAttribute("data-active-headline", current.headlineVariant);
-
-      if (heroHeadlineEl) {
-        heroHeadlineEl.textContent = current.heroHeadline;
-      }
 
       if (skyToggleBtn) {
         skyToggleBtn.textContent = current.sky === "helios" ? "☀ Day" : "☾ Night";
@@ -493,14 +468,6 @@
           !(current.drawerOpen && current.activeChamber === "HARBOR");
         sBtn.setAttribute("aria-pressed", isSub ? "true" : "false");
         sBtn.classList.toggle("is-active", isSub);
-      }
-
-      for (var hb = 0; hb < headlineButtons.length; hb++) {
-        var hBtn = headlineButtons[hb];
-        var isVariant =
-          hBtn.getAttribute("data-headline-variant") === current.headlineVariant;
-        hBtn.setAttribute("aria-pressed", isVariant ? "true" : "false");
-        hBtn.classList.toggle("is-active", isVariant);
       }
 
       for (var vb = 0; vb < visitButtons.length; vb++) {
@@ -625,15 +592,6 @@
         } else {
           ctrl.setSubview(targetSub);
         }
-        render();
-      });
-    }
-
-    for (var hb = 0; hb < headlineButtons.length; hb++) {
-      headlineButtons[hb].addEventListener("click", function (ev) {
-        ctrl.setHeadlineVariant(
-          ev.currentTarget.getAttribute("data-headline-variant")
-        );
         render();
       });
     }

@@ -94,27 +94,22 @@ QUESTION_HOOKS = [
 ]
 
 
-def test_hero_intellectual_center_and_ab_variants_present() -> None:
+def test_hero_intellectual_center_uses_candidate_a_with_no_prototype_switcher() -> None:
     html = INDEX_HTML.read_text(encoding="utf-8")
     js = LAB_JS.read_text(encoding="utf-8")
 
     assert "AI ERA · A POLIS OF IDEAS" in html
     assert "What happens when intelligence is no longer our primary constraint?" in html
+    assert "What happens when intelligence is no longer our primary constraint?" in js
     assert "Four lenses on one civilizational shift—history, ethical design, Stoic flourishing, and the craft of work." in html
     assert "Start with a question—or explore the Polis below." in html
-
-    # Candidate B is wired in the config and switchable via A/B controls (only on buttons, never <body>)
-    assert (
-        "How do we shape the AI era to expand human capability rather than merely automate human activity?"
-        in js
-    )
-    assert 'data-headline-variant="A"' in html
-    assert 'data-headline-variant="B"' in html
     assert 'id="hero-headline"' in html
-    body_tag = re.search(r"<body\b[^>]*>", html)
-    assert body_tag and "data-headline-variant" not in body_tag.group(0), (
-        "<body> must not carry data-headline-variant or querySelectorAll('[data-headline-variant]') binds it"
-    )
+
+    # No internal A/B prototype switcher ships in the public page
+    assert "data-headline-variant" not in html
+    assert "ab-switcher" not in html
+    assert "Hero headline A/B test" not in html
+    assert "setHeadlineVariant" not in js
 
 
 def test_question_first_rows_and_verbatim_prose_preserved() -> None:
@@ -181,13 +176,13 @@ if (api.HOMEPAGE_CONFIG.buildings.length !== 4) {
 
 const ctrl = api.createLabController();
 
-// 1. Default state: unified split Polis view, no drawer open, no dimmed focus, Candidate A active
+// 1. Default state: unified split Polis view, no drawer open, no dimmed focus, Candidate A locked in
 const initial = ctrl.getState();
 if (initial.drawerOpen !== false || initial.focusedBuilding !== null || initial.hoverPillVisible !== false) {
   throw new Error(`Unexpected initial state: ${JSON.stringify(initial)}`);
 }
-if (initial.headlineVariant !== 'A' || !initial.heroHeadline.includes('primary constraint')) {
-  throw new Error(`Expected Candidate A hero headline by default, got: ${initial.heroHeadline}`);
+if (!initial.heroHeadline.includes('primary constraint')) {
+  throw new Error(`Expected Candidate A hero headline, got: ${initial.heroHeadline}`);
 }
 
 // 2. Step 1 (Hover / Focus): highlights building & shows floating question pill, does NOT auto-open full drawer
@@ -220,13 +215,7 @@ if (dismissed.drawerOpen !== false || dismissed.focusedBuilding !== null || dism
   throw new Error(`dismissDrawer failed: ${JSON.stringify(dismissed)}`);
 }
 
-// 5. Candidate A/B headline switcher
-const variantB = ctrl.setHeadlineVariant('B');
-if (variantB.headlineVariant !== 'B' || !variantB.heroHeadline.includes('expand human capability')) {
-  throw new Error(`Headline variant B failed: ${variantB.heroHeadline}`);
-}
-
-// 6. Mobile map collapse toggle
+// 5. Mobile map collapse toggle
 const collapsed = ctrl.toggleMapCollapsed();
 if (collapsed.mapCollapsed !== true) {
   throw new Error('Expected toggleMapCollapsed to set mapCollapsed=true');
@@ -348,9 +337,6 @@ const buildingNodes = ['AGORA', 'EXP-01', 'EXP-02', 'EXP-03', 'EXP-04', 'HARBOR'
 const pathNodes = ['EXP-01', 'EXP-02', 'EXP-03', 'EXP-04', 'HARBOR'].map((bid) =>
   makeEl(`p-${bid}`, { 'data-path-to': bid })
 );
-const headlineButtons = ['A', 'B'].map((v) =>
-  makeEl(`ab-${v}`, { 'data-headline-variant': v })
-);
 const subviewButtons = ['town', 'cards'].map((sv) =>
   makeEl(`svb-${sv}`, { 'data-subview-select': sv })
 );
@@ -367,7 +353,6 @@ const doc = {
   querySelectorAll(sel) {
     const map = {
       '[data-subview-select]': subviewButtons,
-      '[data-headline-variant]': headlineButtons,
       '[data-building-id]': buildingNodes,
       '[data-question-building]': questionItems,
       '[data-visit-building]': visitButtons,
@@ -429,16 +414,7 @@ if (!b1.focused) {
   throw new Error('Escape must return focus to the last trigger element');
 }
 
-// 5. Clicking Headline B switches hero headline text live and does not mark <body> active
-headlineButtons[1].dispatch('click');
-if (!ids['hero-headline'].textContent.includes('expand human capability')) {
-  throw new Error(`Headline B click did not update #hero-headline: ${ids['hero-headline'].textContent}`);
-}
-if (body.getAttribute('data-active-headline') !== 'B' || body.classList.contains('is-active')) {
-  throw new Error('Headline switcher must update body[data-active-headline] without toggling is-active on body');
-}
-
-// 6. Clicking a question row trigger opens its preview/inline accordion and clicking again collapses it
+// 5. Clicking a question row trigger opens its preview/inline accordion and clicking again collapses it
 questionItems[0]._trigger.dispatch('click');
 if (questionItems[0].getAttribute('data-selected') !== 'true' || ids['temple-inspector-drawer'].getAttribute('data-open') !== 'true') {
   throw new Error('Clicking question trigger EXP-01 must select it and open preview');
