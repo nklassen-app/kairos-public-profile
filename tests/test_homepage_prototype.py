@@ -102,10 +102,16 @@ def test_decluttered_header_hero_and_empty_island_center() -> None:
     assert "What happens when intelligence is no longer a constraint?" in html
     assert "What happens when intelligence is no longer a constraint?" in js
     assert (
-        "Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work. - Explore each in the Polis"
+        "Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work. Choose a building to explore the ideas in the Polis."
         in html
     )
+    assert (
+        "Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work. Choose a building to explore the ideas in the Polis."
+        in js
+    )
     assert "Start with a question—or explore the Polis below." not in html
+    assert "Interactive Polis Map" not in html
+    assert "Hide Polis Map" in html
     assert 'id="hero-headline"' in html
 
     # Explorer face & center Agora altar removed so center of island stays empty for future forum
@@ -190,8 +196,19 @@ def test_split_stage_dimming_bloom_and_mobile_accordion_styles() -> None:
     assert 'id="map-question-pill"' in html
     assert 'id="temple-inspector-drawer"' in html
     assert 'id="inspector-question-hook"' in html
-    # Mobile collapsible Polis toggle
+    # Mobile collapsible Polis toggle with no top dividing line and aspect-ratio-fitted expanded island
     assert 'id="mobile-map-toggle"' in html
+    mobile_css = html.split("@media (max-width: 1023px)")[1]
+    stage_rule = re.search(r"\.polis-stage-column\s*\{([^}]*)\}", mobile_css)
+    assert stage_rule and "border-top" not in stage_rule.group(1), "Remove top divider line above mobile Polis"
+    bar_rule = re.search(r"\.mobile-map-bar\s*\{([^}]*)\}", mobile_css)
+    assert bar_rule and "border-bottom" not in bar_rule.group(1), "Remove divider line under mobile map bar"
+    canvas_rule = re.search(r"\.polis-canvas\s*\{([^}]*)\}", mobile_css)
+    assert canvas_rule and "aspect-ratio" in canvas_rule.group(1), "Mobile .polis-canvas should use aspect-ratio to fill width"
+    svg_rule = re.search(r"\.polis-svg\s*\{([^}]*)\}", mobile_css)
+    assert svg_rule
+    mob_scale = re.search(r"scale\(([\d.]+)\)", svg_rule.group(1))
+    assert mob_scale and float(mob_scale.group(1)) >= 1.2, "Mobile .polis-svg should scale >= 1.2 to trim excess water"
 
 
 def test_expanded_island_and_gently_enlarged_buildings() -> None:
