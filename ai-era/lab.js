@@ -8,11 +8,9 @@
 (function () {
   var HOMEPAGE_CONFIG = {
     hero: {
-      eyebrow: "AI ERA · A POLIS OF IDEAS",
-      headline: "What happens when intelligence is no longer our primary constraint?",
+      headline: "What happens when intelligence is no longer a constraint?",
       subheadline:
-        "Four lenses on one civilizational shift—history, ethical design, Stoic flourishing, and the craft of work.",
-      prompt: "Start with a question—or explore the Polis below."
+        "Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work. - Explore each in the Polis"
     },
     buildings: [
       {
@@ -23,18 +21,12 @@
         subject: "Civilization",
         title: "The Next Gateway",
         landmark: "Acropolis",
-        archetype: "The Strategist",
-        fullTitle: "The Strategist: The Next Gateway",
         questionHook:
           "Can AI break the innovation bottleneck—or will it just accelerate the treadmill?",
-        status: "draft",
-        statusLabel: "Explore Now",
         description:
           "Some thresholds only open one way. Humanity did not go back on agriculture, or the mechanical engine. I'm a historian by training, and I think we are standing in front of another one-way gateway. For decades innovation has felt like a Red Queen's Race: ever more effort to stay roughly where we are. Is AI the exit? I don't know yet. The Next Gateway is where I work on that question.",
         ctaLabel: "Enter The Next Gateway",
         accent: "amber",
-        x: 557,
-        y: 232,
         camX: 135,
         camY: 110,
         zoom: 1.32
@@ -47,17 +39,11 @@
         subject: "Technology",
         title: "Applied AI Ethics",
         landmark: "Artisan Forge",
-        archetype: "The Builder",
-        fullTitle: "The Builder: Applied AI Ethics",
         questionHook: "What is an ethical AI product actually good for?",
-        status: "preparation",
-        statusLabel: "In Preparation",
         description:
           "Most AI ethics tells you what not to build. I keep getting stuck on the question it leaves open: what is an ethical AI product good for? My working answer is that it should leave people with more agency, mastery, and judgment than they had before. In an era where AI can build anything, should we start focusing on products that foster internal goods? I test that answer with my students at CU Boulder and in my own product work. Here is where it stands, and where it still breaks.",
         ctaLabel: "Enter Applied AI Ethics",
         accent: "copper",
-        x: 501,
-        y: 434,
         camX: 165,
         camY: -12,
         zoom: 1.32
@@ -70,18 +56,12 @@
         subject: "Philosophy",
         title: "Garden in the Citadel",
         landmark: "Garden in the Citadel",
-        archetype: "The Philosopher",
-        fullTitle: "The Philosopher: Garden in the Citadel",
         questionHook:
           "When machines take over doing, what does it take to flourish?",
-        status: "preparation",
-        statusLabel: "In Preparation",
         description:
           "Stoicism has always been the philosophy of turbulent times. It was born as Alexander’s empire came apart, and Marcus Aurelius wrote his Meditations between plague and frontier wars. It is finding its readers again in the AI era. But the Stoicism most people meet is the inner citadel: the mind as a fortress nothing external can breach. I think that is only half the picture. A fortress protects; it doesn’t flourish. Flourishing comes from tending a garden inside the walls. What belongs in that garden is the question I keep bringing to the timeless works of Stoic philosophy.",
         ctaLabel: "Enter Garden in the Citadel",
         accent: "sage",
-        x: 1079,
-        y: 396,
         camX: -145,
         camY: 15,
         zoom: 1.32
@@ -94,17 +74,11 @@
         subject: "Practice",
         title: "Kairos OS",
         landmark: "Horologion",
-        archetype: "The Practitioner",
-        fullTitle: "The Practitioner: Kairos OS",
         questionHook: "When machines own the clock, what is left for us?",
-        status: "preparation",
-        statusLabel: "In Preparation",
         description:
           "The Greeks had two words for time. Chronos is the clock: schedules, backlogs, throughput. Kairos is the right moment, and the nerve to act on it. Machines are about to own Chronos. So what is left for us? My bet is two things. Commitment, because nothing is at stake for a machine. And curiosity, because if AI really is a gateway, nobody has a map of the far side, and exploring is the best thing we bring to it. Kairos OS is the system I’m building to test that bet on my own working days. Some of it works, some doesn’t yet. I write up both.",
         ctaLabel: "Enter Kairos OS",
         accent: "cobalt",
-        x: 889,
-        y: 250,
         camX: -40,
         camY: 105,
         zoom: 1.32
@@ -118,18 +92,12 @@
       subject: "Author",
       title: "About Me",
       landmark: "Harbor Stoa",
-      archetype: "Harbor Stoa",
-      fullTitle: "Harbor Stoa: About Me",
       questionHook:
         "How do we turn raw information into knowledge we trust and act upon?",
-      status: "live",
-      statusLabel: "Explore Now",
       description:
         "I’m Nikolaus Klassen. My path to the AI era started in the humanities, with a PhD in Classics and Cultural History studying how societies adapt old patterns of thought when their world shifts. Today, I’m a Technical Program Manager at Google, where I help build and deploy agentic AI systems. Between those two worlds, I teach Applied AI Ethics at CU Boulder. Across ancient texts, modern data pipelines, and autonomous agents, I’m drawn to the same underlying question: how do we turn raw information into knowledge we trust and act upon? This island is my workshop for thinking in public across all three roles.",
       ctaLabel: "Enter About Me",
       accent: "amber",
-      x: 775,
-      y: 635,
       camX: 15,
       camY: -120,
       zoom: 1.3
@@ -144,56 +112,19 @@
       href: entry.href,
       subject: entry.subject,
       landmark: entry.landmark,
-      tag: entry.landmark + " · " + entry.route,
-      shortLabel: entry.title,
-      archetype: entry.archetype,
-      title: entry.fullTitle,
-      roleSubtitle: entry.fullTitle,
+      title: entry.title,
       questionHook: entry.questionHook,
-      status: entry.status,
-      statusLabel: entry.statusLabel,
       body: entry.description,
       thesis: entry.description,
       ctaLabel: entry.ctaLabel,
       accent: entry.accent,
-      x: entry.x,
-      y: entry.y,
       camX: entry.camX,
       camY: entry.camY,
       zoom: entry.zoom
     };
   }
 
-  var BUILDINGS = {
-    AGORA: {
-      id: "AGORA",
-      slug: "agora",
-      route: "/agora",
-      href: "/",
-      subject: "Polis",
-      landmark: "Central Agora",
-      tag: "Central Agora",
-      shortLabel: "Full Polis",
-      archetype: "Central Forum",
-      title: "The Central Agora Basin",
-      roleSubtitle: "Central Forum · The Panathenaic Way",
-      questionHook: HOMEPAGE_CONFIG.hero.headline,
-      status: "live",
-      statusLabel: "Overview",
-      body:
-        "The civic heart of the Polis where the Panathenaic Way connects the southern harbor to the elevated sanctuaries.",
-      thesis:
-        "The civic heart of the Polis where the Panathenaic Way connects the southern harbor to the elevated sanctuaries.",
-      ctaLabel: "Return to Full Polis",
-      accent: "amber",
-      x: 785,
-      y: 412,
-      camX: 0,
-      camY: 0,
-      zoom: 1
-    }
-  };
-
+  var BUILDINGS = {};
   var ROUTE_TO_BUILDING = {};
 
   function registerBuilding(entry) {
@@ -232,7 +163,6 @@
       highlightedChamber: null,
       hoveredBuilding: null,
       drawerOpen: false,
-      explorerPos: { x: BUILDINGS.AGORA.x, y: BUILDINGS.AGORA.y },
       camera: { x: 0, y: 0, zoom: 1 }
     };
 
@@ -256,7 +186,6 @@
         hoverPillVisible: Boolean(!state.drawerOpen && state.hoveredBuilding),
         cardVisible: Boolean(state.drawerOpen),
         drawerOpen: state.drawerOpen,
-        explorerPos: { x: state.explorerPos.x, y: state.explorerPos.y },
         camera: { x: state.camera.x, y: state.camera.y, zoom: state.camera.zoom },
         buildingInfo: activeBld,
         previewInfo: previewBld
@@ -287,7 +216,7 @@
 
     function hoverBuilding(idOrRoute) {
       var resolved = resolveBuildingId(idOrRoute);
-      if (!resolved || resolved === "AGORA") {
+      if (!resolved) {
         state.hoveredBuilding = null;
         return getState();
       }
@@ -321,7 +250,6 @@
       state.highlightedChamber = null;
       state.hoveredBuilding = null;
       state.drawerOpen = false;
-      state.explorerPos = { x: BUILDINGS.AGORA.x, y: BUILDINGS.AGORA.y };
       state.camera = { x: 0, y: 0, zoom: 1 };
       return getState();
     }
@@ -335,9 +263,6 @@
       if (!buildingId) {
         return getState();
       }
-      if (buildingId === "AGORA") {
-        return resetCamera();
-      }
       var target = BUILDINGS[buildingId];
       state.mode = "lab";
       state.subview = "town";
@@ -345,14 +270,13 @@
       state.highlightedChamber = buildingId;
       state.hoveredBuilding = null;
       state.drawerOpen = true;
-      state.explorerPos = { x: target.x, y: target.y };
       state.camera = { x: target.camX, y: target.camY, zoom: target.zoom };
       return getState();
     }
 
     function toggleBuilding(idOrRoute) {
       var buildingId = resolveBuildingId(idOrRoute);
-      if (!buildingId || buildingId === "AGORA") {
+      if (!buildingId) {
         return resetCamera();
       }
       if (state.drawerOpen && state.activeChamber === buildingId) {
@@ -398,15 +322,12 @@
     var polisStageCol = doc.getElementById("polis-stage-column");
     var mapSvgEl = doc.getElementById("citadel-town-map");
     var worldCameraGroup = doc.getElementById("world-camera");
-    var explorerGroup = doc.getElementById("town-explorer");
     var mapQuestionPill = doc.getElementById("map-question-pill");
     var mapPillTagEl = doc.getElementById("map-pill-tag");
     var mapPillQuestionEl = doc.getElementById("map-pill-question");
 
     var inspectorDrawer = doc.getElementById("temple-inspector-drawer");
     var townTitleEl = doc.getElementById("town-hud-building");
-    var cardRouteBadgeEl = doc.getElementById("inspector-route-badge");
-    var cardStatusBadgeEl = doc.getElementById("inspector-status-badge");
     var cardQuestionHookEl = doc.getElementById("inspector-question-hook");
     var cardThesisEl = doc.getElementById("inspector-core-thesis");
     var drawerLinkEl = doc.getElementById("drawer-link");
@@ -489,7 +410,7 @@
         var bNode = buildingNodes[b];
         var bId = bNode.getAttribute("data-building-id");
         var bActive = Boolean(focusTarget && bId === focusTarget);
-        var bDimmed = Boolean(hasFocus && bId !== focusTarget && bId !== "AGORA");
+        var bDimmed = Boolean(hasFocus && bId !== focusTarget);
         bNode.setAttribute("data-active", bActive ? "true" : "false");
         bNode.setAttribute("data-dimmed", bDimmed ? "true" : "false");
       }
@@ -514,13 +435,6 @@
         if (trigger) {
           trigger.setAttribute("aria-expanded", qSelected ? "true" : "false");
         }
-      }
-
-      if (explorerGroup) {
-        explorerGroup.setAttribute(
-          "transform",
-          "translate(" + current.explorerPos.x + ", " + current.explorerPos.y + ")"
-        );
       }
 
       updateCameraTransform();
@@ -554,13 +468,6 @@
       if (info) {
         if (townTitleEl) {
           townTitleEl.textContent = info.title;
-        }
-        if (cardRouteBadgeEl) {
-          cardRouteBadgeEl.textContent = info.subject + " · " + info.landmark;
-        }
-        if (cardStatusBadgeEl) {
-          cardStatusBadgeEl.textContent = info.statusLabel;
-          cardStatusBadgeEl.setAttribute("data-status", info.status);
         }
         if (cardQuestionHookEl) {
           cardQuestionHookEl.textContent = info.questionHook;
@@ -661,28 +568,28 @@
     for (var b = 0; b < buildingNodes.length; b++) {
       buildingNodes[b].addEventListener("mouseenter", function (ev) {
         var bId = ev.currentTarget.getAttribute("data-building-id");
-        if (bId && bId !== "AGORA") {
+        if (bId) {
           ctrl.hoverBuilding(bId);
           render();
         }
       });
       buildingNodes[b].addEventListener("mouseleave", function (ev) {
         var bId = ev.currentTarget.getAttribute("data-building-id");
-        if (bId && bId !== "AGORA") {
+        if (bId) {
           ctrl.clearHover(bId);
           render();
         }
       });
       buildingNodes[b].addEventListener("focus", function (ev) {
         var bId = ev.currentTarget.getAttribute("data-building-id");
-        if (bId && bId !== "AGORA") {
+        if (bId) {
           ctrl.hoverBuilding(bId);
           render();
         }
       });
       buildingNodes[b].addEventListener("blur", function (ev) {
         var bId = ev.currentTarget.getAttribute("data-building-id");
-        if (bId && bId !== "AGORA") {
+        if (bId) {
           ctrl.clearHover(bId);
           render();
         }
@@ -690,24 +597,14 @@
       buildingNodes[b].addEventListener("click", function (ev) {
         ev.stopPropagation();
         lastTriggerEl = ev.currentTarget;
-        var bId = ev.currentTarget.getAttribute("data-building-id");
-        if (bId === "AGORA") {
-          ctrl.dismissDrawer();
-        } else {
-          ctrl.visitBuilding(bId);
-        }
+        ctrl.visitBuilding(ev.currentTarget.getAttribute("data-building-id"));
         render();
       });
       buildingNodes[b].addEventListener("keydown", function (ev) {
         if (ev.key === "Enter" || ev.key === " ") {
           ev.preventDefault();
           lastTriggerEl = ev.currentTarget;
-          var bId = ev.currentTarget.getAttribute("data-building-id");
-          if (bId === "AGORA") {
-            ctrl.dismissDrawer();
-          } else {
-            ctrl.visitBuilding(bId);
-          }
+          ctrl.visitBuilding(ev.currentTarget.getAttribute("data-building-id"));
           render();
         }
       });

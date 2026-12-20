@@ -58,7 +58,6 @@ QUESTION_HOOKS = [
         "Civilization",
         "The Next Gateway",
         "Can AI break the innovation bottleneck—or will it just accelerate the treadmill?",
-        "Explore Now",
         "Enter The Next Gateway",
     ),
     (
@@ -68,7 +67,6 @@ QUESTION_HOOKS = [
         "Technology",
         "Applied AI Ethics",
         "What is an ethical AI product actually good for?",
-        "In Preparation",
         "Enter Applied AI Ethics",
     ),
     (
@@ -78,7 +76,6 @@ QUESTION_HOOKS = [
         "Philosophy",
         "Garden in the Citadel",
         "When machines take over doing, what does it take to flourish?",
-        "In Preparation",
         "Enter Garden in the Citadel",
     ),
     (
@@ -88,22 +85,54 @@ QUESTION_HOOKS = [
         "Practice",
         "Kairos OS",
         "When machines own the clock, what is left for us?",
-        "In Preparation",
         "Enter Kairos OS",
     ),
 ]
 
 
-def test_hero_intellectual_center_uses_candidate_a_with_no_prototype_switcher() -> None:
+def test_decluttered_header_hero_and_empty_island_center() -> None:
     html = INDEX_HTML.read_text(encoding="utf-8")
     js = LAB_JS.read_text(encoding="utf-8")
 
-    assert "AI ERA · A POLIS OF IDEAS" in html
-    assert "What happens when intelligence is no longer our primary constraint?" in html
-    assert "What happens when intelligence is no longer our primary constraint?" in js
-    assert "Four lenses on one civilizational shift—history, ethical design, Stoic flourishing, and the craft of work." in html
-    assert "Start with a question—or explore the Polis below." in html
+    # Top title updated and aligned with inquiry text below; duplicate red eyebrow & prompt removed
+    assert "Living in the AI Era." in html
+    assert "A Polis of Ideas." in html
+    assert "AI ERA · A POLIS OF IDEAS" not in html
+    assert "hero-eyebrow" not in html
+    assert "What happens when intelligence is no longer a constraint?" in html
+    assert "What happens when intelligence is no longer a constraint?" in js
+    assert (
+        "Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work. - Explore each in the Polis"
+        in html
+    )
+    assert "Start with a question—or explore the Polis below." not in html
     assert 'id="hero-headline"' in html
+
+    # Explorer face & center Agora altar removed so center of island stays empty for future forum
+    assert 'id="town-explorer"' not in html
+    assert 'data-building-id="AGORA"' not in html
+
+    # Status pills ("Explore Now" / "In Preparation") removed everywhere
+    assert "Explore Now" not in html and "Explore Now" not in js
+    assert "In Preparation" not in html and "In Preparation" not in js
+    assert "status-pill" not in html
+
+    # Drawer header stripped down to only "Back to the Polis"
+    assert "Back to the Polis" in html
+    assert "Full Polis" not in html
+    assert 'id="inspector-route-badge"' not in html
+    assert 'id="inspector-status-badge"' not in html
+
+    # Card titles drop role prefixes ("The Strategist:", "The Builder:", etc.)
+    for old_role_title in (
+        "The Strategist: The Next Gateway",
+        "The Builder: Applied AI Ethics",
+        "The Philosopher: Garden in the Citadel",
+        "The Practitioner: Kairos OS",
+        "Harbor Stoa: About Me",
+    ):
+        assert old_role_title not in html, f"Role prefix should be removed from card title: {old_role_title}"
+        assert old_role_title not in js, f"Role prefix should be removed from lab.js title: {old_role_title}"
 
     # No internal A/B prototype switcher ships in the public page
     assert "data-headline-variant" not in html
@@ -116,13 +145,12 @@ def test_question_first_rows_and_verbatim_prose_preserved() -> None:
     html = INDEX_HTML.read_text(encoding="utf-8")
     js = LAB_JS.read_text(encoding="utf-8")
 
-    for slug, building_id, href, subject, title, hook, status_label, cta_label in QUESTION_HOOKS:
+    for slug, building_id, href, subject, title, hook, cta_label in QUESTION_HOOKS:
         assert f'data-question-building="{building_id}"' in html, f"Missing question row for {slug}"
         assert subject in html, f"Missing subject tag {subject}"
         assert title in html, f"Missing building title {title}"
         assert hook in html, f"Missing 1-line question hook for {slug}"
         assert hook in js, f"Missing 1-line question hook in lab.js config for {slug}"
-        assert status_label in html, f"Missing status indicator {status_label}"
         assert cta_label in html and cta_label in js, f"Missing CTA label {cta_label}"
         assert f'href="{href}"' in html, f"Missing room link {href}"
 
@@ -137,16 +165,22 @@ def test_split_stage_dimming_bloom_and_mobile_accordion_styles() -> None:
     # Split-stage grid for desktop and vertical question-first flow below 1024px
     assert 'class="polis-split-stage"' in html
     assert "@media (max-width: 1023px)" in html
+    # Header left alignment matches inquiry panel padding (2.15rem)
+    assert re.search(r"\.header-inner\s*\{[^}]*padding:\s*0\s+2\.15rem", html)
     # Inactive building dimming to 0.45 when another building/question is focused
     assert re.search(r"opacity:\s*0\.45", html), "Expected inactive buildings to dim to opacity 0.45"
     # Luminous outline bloom using #CBD5E1 or warm bronze/gold
     assert re.search(r"#cbd5e1|rgba\(\s*203,\s*213,\s*225", html, re.IGNORECASE), (
         "Expected luminous #CBD5E1 outline bloom styling"
     )
+    # Prominent terracotta question hook on preview drawer and cards (>= 1.1rem, semibold/bold)
+    q_style = re.search(r"\.inspector-question-hook\s*\{([^}]*)\}", html)
+    assert q_style and "font-weight: 600" in q_style.group(1)
+    size_match = re.search(r"font-size:\s*([\d.]+)rem", q_style.group(1))
+    assert size_match and float(size_match.group(1)) >= 1.1
     # Floating map question pill and preview drawer
     assert 'id="map-question-pill"' in html
     assert 'id="temple-inspector-drawer"' in html
-    assert 'id="inspector-status-badge"' in html
     assert 'id="inspector-question-hook"' in html
     # Mobile collapsible Polis toggle
     assert 'id="mobile-map-toggle"' in html
@@ -202,13 +236,13 @@ if (api.HOMEPAGE_CONFIG.buildings.length !== 4) {
 
 const ctrl = api.createLabController();
 
-// 1. Default state: unified split Polis view, no drawer open, no dimmed focus, Candidate A locked in
+// 1. Default state: unified split Polis view, no drawer open, no dimmed focus
 const initial = ctrl.getState();
 if (initial.drawerOpen !== false || initial.focusedBuilding !== null || initial.hoverPillVisible !== false) {
   throw new Error(`Unexpected initial state: ${JSON.stringify(initial)}`);
 }
-if (!initial.heroHeadline.includes('primary constraint')) {
-  throw new Error(`Expected Candidate A hero headline, got: ${initial.heroHeadline}`);
+if (initial.heroHeadline !== 'What happens when intelligence is no longer a constraint?') {
+  throw new Error(`Expected updated hero headline, got: ${initial.heroHeadline}`);
 }
 
 // 2. Step 1 (Hover / Focus): highlights building & shows floating question pill, does NOT auto-open full drawer
@@ -226,12 +260,12 @@ if (cleared.focusedBuilding !== null || cleared.hoverPillVisible !== false || cl
   throw new Error('clearHover must clear highlight when drawer is closed');
 }
 
-// 3. Step 2 (Click / Select): opens preview drawer with verbatim description, status, and Enter CTA
+// 3. Step 2 (Click / Select): opens preview drawer with verbatim description, area title, and Enter CTA
 const selected = ctrl.visitBuilding('strategist');
 if (selected.drawerOpen !== true || selected.activeChamber !== 'EXP-01' || selected.focusedBuilding !== 'EXP-01') {
   throw new Error(`Selecting strategist must open drawer: ${JSON.stringify(selected)}`);
 }
-if (selected.buildingInfo.statusLabel !== 'Explore Now' || selected.buildingInfo.ctaLabel !== 'Enter The Next Gateway') {
+if (selected.buildingInfo.title !== 'The Next Gateway' || selected.buildingInfo.ctaLabel !== 'Enter The Next Gateway') {
   throw new Error(`Unexpected strategist metadata: ${JSON.stringify(selected.buildingInfo)}`);
 }
 
@@ -335,14 +369,11 @@ const ids = {
   'polis-stage-column': makeEl('polis-stage-column'),
   'citadel-town-map': makeEl('citadel-town-map'),
   'world-camera': makeEl('world-camera'),
-  'town-explorer': makeEl('town-explorer'),
   'map-question-pill': makeEl('map-question-pill'),
   'map-pill-tag': makeEl('map-pill-tag'),
   'map-pill-question': makeEl('map-pill-question'),
   'temple-inspector-drawer': makeEl('temple-inspector-drawer'),
   'town-hud-building': makeEl('town-hud-building'),
-  'inspector-route-badge': makeEl('inspector-route-badge'),
-  'inspector-status-badge': makeEl('inspector-status-badge'),
   'inspector-question-hook': makeEl('inspector-question-hook'),
   'inspector-core-thesis': makeEl('inspector-core-thesis'),
   'drawer-link': makeEl('drawer-link'),
@@ -357,7 +388,7 @@ const questionItems = ['EXP-01', 'EXP-02', 'EXP-03', 'EXP-04'].map((bid) => {
   return item;
 });
 
-const buildingNodes = ['AGORA', 'EXP-01', 'EXP-02', 'EXP-03', 'EXP-04', 'HARBOR'].map((bid) =>
+const buildingNodes = ['EXP-01', 'EXP-02', 'EXP-03', 'EXP-04', 'HARBOR'].map((bid) =>
   makeEl(`b-${bid}`, { 'data-building-id': bid })
 );
 const pathNodes = ['EXP-01', 'EXP-02', 'EXP-03', 'EXP-04', 'HARBOR'].map((bid) =>
@@ -419,16 +450,16 @@ if (questionItems[2].getAttribute('data-highlighted') !== 'true') {
   throw new Error('Focusing SVG building EXP-03 must highlight matching question row');
 }
 
-// 3. Pressing Enter on SVG landmark EXP-01 opens preview drawer with verbatim text & Enter CTA
+// 3. Pressing Enter on SVG landmark EXP-01 opens preview drawer with area title, verbatim text & Enter CTA
 b1.dispatch('keydown', { key: 'Enter' });
 if (ids['temple-inspector-drawer'].getAttribute('data-open') !== 'true') {
   throw new Error('Enter on building must open preview drawer');
 }
+if (ids['town-hud-building'].textContent !== 'The Next Gateway') {
+  throw new Error(`Expected role-free area title 'The Next Gateway', got ${ids['town-hud-building'].textContent}`);
+}
 if (ids['drawer-link'].getAttribute('href') !== '/strategist/' || !ids['drawer-link'].textContent.includes('Enter The Next Gateway')) {
   throw new Error(`Unexpected drawer link: ${ids['drawer-link'].getAttribute('href')} / ${ids['drawer-link'].textContent}`);
-}
-if (ids['inspector-status-badge'].textContent !== 'Explore Now') {
-  throw new Error(`Expected Explore Now status for strategist, got ${ids['inspector-status-badge'].textContent}`);
 }
 
 // 4. Global Escape dismisses drawer and returns focus to trigger

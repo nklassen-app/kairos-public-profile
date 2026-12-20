@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>AI Era — A Polis of Ideas</title>
-<meta name="description" content="What happens when intelligence is no longer our primary constraint? Four lenses on one civilizational shift—history, ethical design, Stoic flourishing, and the craft of work.">
+<title>Living in the AI Era. A Polis of Ideas.</title>
+<meta name="description" content="What happens when intelligence is no longer a constraint? Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work.">
 <link rel="canonical" href="/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AI Era">
-<meta property="og:title" content="AI Era — A Polis of Ideas">
-<meta property="og:description" content="What happens when intelligence is no longer our primary constraint? Four lenses on one civilizational shift—history, ethical design, Stoic flourishing, and the craft of work.">
+<meta property="og:title" content="Living in the AI Era. A Polis of Ideas.">
+<meta property="og:description" content="What happens when intelligence is no longer a constraint? Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work.">
 <meta property="og:url" content="https://ai-era.co/">
 <meta property="og:image" content="https://ai-era.co/assets/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AI Era: What happens when intelligence is no longer our primary constraint?">
+<meta property="og:image:alt" content="AI Era: What happens when intelligence is no longer a constraint?">
 <meta name="twitter:card" content="summary_large_image">
 <script src="lab.js" defer></script>
 <style>
@@ -205,19 +205,20 @@
     animation: pulseForge 2.2s ease-in-out infinite;
   }
 
-  /* ── 2. Quiet Top Utility Bar (Zero Mode Friction) ── */
+  /* ── 2. Quiet Top Utility Bar (Aligned With Inquiry Column Below) ── */
   .site-header {
     position: relative;
     width: 100%;
     background: var(--bg-panel);
     border-bottom: 1px solid var(--rule);
-    padding: 0.62rem 1.75rem;
+    padding: 0.68rem 0;
     z-index: 30;
   }
 
   .header-inner {
     max-width: 1600px;
     margin: 0 auto;
+    padding: 0 2.15rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -232,7 +233,8 @@
     cursor: pointer;
     display: inline-flex;
     align-items: baseline;
-    gap: 0.55rem;
+    flex-wrap: wrap;
+    gap: 0.42rem;
     color: var(--ink);
     text-align: left;
   }
@@ -245,19 +247,19 @@
 
   .brand-name {
     font-family: var(--font-serif);
-    font-size: 1.28rem;
+    font-size: 1.22rem;
     font-weight: 700;
     letter-spacing: -0.02em;
-    line-height: 1;
+    line-height: 1.15;
   }
 
   .brand-sub {
-    font-family: var(--font-sans);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-family: var(--font-serif);
+    font-size: 1.02rem;
+    font-weight: 400;
+    font-style: italic;
     color: var(--muted);
+    line-height: 1.15;
   }
 
   .utility-nav {
@@ -319,17 +321,7 @@
   }
 
   .inquiry-hero {
-    margin-bottom: 1.35rem;
-  }
-
-  .hero-eyebrow {
-    margin: 0 0 0.65rem;
-    font-family: var(--font-sans);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--terracotta);
+    margin-bottom: 1.45rem;
   }
 
   .hero-headline {
@@ -343,21 +335,12 @@
   }
 
   .hero-subheadline {
-    margin: 0 0 0.8rem;
+    margin: 0;
     font-family: var(--font-sans);
     font-size: 0.94rem;
     line-height: 1.5;
     color: var(--muted);
     max-width: 36rem;
-  }
-
-  .hero-prompt {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: 0.9rem;
-    font-style: italic;
-    color: var(--ink);
-    opacity: 0.78;
   }
 
   /* Question-First Interactive Rows */
@@ -445,32 +428,6 @@
     font-family: var(--font-mono);
     font-size: 0.68rem;
     color: var(--muted);
-  }
-
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.14rem 0.52rem;
-    border-radius: 999px;
-    font-family: var(--font-sans);
-    font-size: 0.66rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    white-space: nowrap;
-  }
-
-  .status-pill[data-status="draft"],
-  .status-pill[data-status="live"] {
-    background: rgba(74, 107, 77, 0.14);
-    color: var(--sage);
-    border: 1px solid rgba(74, 107, 77, 0.28);
-  }
-
-  .status-pill[data-status="preparation"] {
-    background: var(--rule);
-    color: var(--muted);
-    border: 1px solid transparent;
   }
 
   .question-hook-text {
@@ -651,11 +608,6 @@
     fill: var(--gold-glow);
   }
 
-  #town-explorer {
-    transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-    pointer-events: none;
-  }
-
   /* ── 4. Floating Question Pill on Map Hover/Focus ── */
   .map-question-pill {
     position: absolute;
@@ -743,30 +695,10 @@
   .inspector-banner {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding-bottom: 0.65rem;
-    margin-bottom: 0.8rem;
+    justify-content: flex-start;
+    padding-bottom: 0.7rem;
+    margin-bottom: 0.85rem;
     border-bottom: 1px solid var(--rule);
-  }
-
-  .inspector-badges {
-    display: inline-flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-
-  .inspector-route-pill {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    color: var(--amber);
-    background: var(--surface-elevated);
-    border: 1px solid var(--rule-strong);
-    border-radius: 999px;
-    padding: 0.18rem 0.6rem;
   }
 
   .drawer-close-btn {
@@ -775,9 +707,9 @@
     background: var(--surface-elevated);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    padding: 0.24rem 0.65rem;
+    padding: 0.28rem 0.78rem;
     border-radius: 999px;
     cursor: pointer;
     flex-shrink: 0;
@@ -793,12 +725,13 @@
   }
 
   .inspector-question-hook {
-    margin: 0 0 0.45rem;
+    margin: 0 0 0.65rem;
     font-family: var(--font-serif);
-    font-size: 0.96rem;
+    font-size: 1.14rem;
+    font-weight: 600;
     font-style: italic;
     color: var(--terracotta);
-    line-height: 1.35;
+    line-height: 1.32;
   }
 
   .floating-card-title {
@@ -901,20 +834,22 @@
   .chamber-id { color: var(--chamber-accent); font-weight: 700; }
 
   .chamber-question {
-    margin: 0 0 0.45rem;
+    margin: 0 0 0.6rem;
     font-style: italic;
+    font-weight: 600;
     color: var(--terracotta);
-    font-size: 0.95rem;
+    font-size: 1.12rem;
+    line-height: 1.32;
   }
 
   /* ── 7. Mobile & Tablet Question-First Vertical Flow (< 1024px) ── */
   @media (max-width: 1023px) {
     .site-header {
-      padding: 0.65rem 1rem;
+      padding: 0.65rem 0;
     }
 
-    .brand-sub {
-      display: none;
+    .header-inner {
+      padding: 0 1.1rem;
     }
 
     .polis-split-stage {
@@ -992,8 +927,7 @@
 
     .town-building .pill-sep,
     .town-building .building-pill-route,
-    .town-building .pill-bg-full,
-    #town-explorer {
+    .town-building .pill-bg-full {
       display: none;
     }
 
@@ -1130,9 +1064,9 @@
 <!-- ── Quiet Top Utility Bar ── -->
 <header class="site-header" role="banner">
   <div class="header-inner">
-    <button type="button" class="brand-wordmark" data-reset-camera="true" aria-label="AI Era — Return to Full Polis Overview">
-      <span class="brand-name">AI Era</span>
-      <span class="brand-sub">Polis of Ideas</span>
+    <button type="button" class="brand-wordmark" data-reset-camera="true" aria-label="Living in the AI Era. A Polis of Ideas. — Return to Polis Overview">
+      <span class="brand-name">Living in the AI Era.</span>
+      <span class="brand-sub">A Polis of Ideas.</span>
     </button>
 
     <nav class="utility-nav" aria-label="Site controls">
@@ -1160,14 +1094,12 @@
     <!-- LEFT COLUMN (~42% Desktop): Intellectual Center + 4 Question Hooks -->
     <div class="inquiry-panel">
       <div class="inquiry-hero">
-        <p class="hero-eyebrow">AI ERA · A POLIS OF IDEAS</p>
-        <h1 id="hero-headline" class="hero-headline">What happens when intelligence is no longer our primary constraint?</h1>
-        <p class="hero-subheadline">Four lenses on one civilizational shift—history, ethical design, Stoic flourishing, and the craft of work.</p>
-        <p class="hero-prompt">Start with a question—or explore the Polis below.</p>
+        <h1 id="hero-headline" class="hero-headline">What happens when intelligence is no longer a constraint?</h1>
+        <p class="hero-subheadline">Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work. - Explore each in the Polis</p>
       </div>
 
       <ol class="question-list" aria-label="Four inquiries in the Polis">
-        <!-- 1. The Strategist — The Next Gateway (Acropolis) -->
+        <!-- 1. The Next Gateway (Acropolis) -->
         <li class="question-item" data-question-building="EXP-01" data-accent="amber" data-highlighted="false" data-selected="false">
           <button type="button" class="question-trigger" aria-expanded="false" aria-controls="inline-panel-EXP-01">
             <span class="question-meta">
@@ -1176,11 +1108,10 @@
                 <span class="meta-dot" aria-hidden="true">·</span>
                 <span class="landmark-label">Acropolis</span>
               </span>
-              <span class="status-pill" data-status="draft">Explore Now</span>
             </span>
             <span class="question-hook-text">Can AI break the innovation bottleneck—or will it just accelerate the treadmill?</span>
             <span class="question-footer">
-              <span><span class="question-building-name">The Next Gateway</span> · The Strategist</span>
+              <span class="question-building-name">The Next Gateway</span>
               <span class="question-cue" aria-hidden="true">Inspect &rarr;</span>
             </span>
           </button>
@@ -1193,7 +1124,7 @@
           </div>
         </li>
 
-        <!-- 2. The Builder — Applied AI Ethics (Artisan Forge) -->
+        <!-- 2. Applied AI Ethics (Artisan Forge) -->
         <li class="question-item" data-question-building="EXP-02" data-accent="copper" data-highlighted="false" data-selected="false">
           <button type="button" class="question-trigger" aria-expanded="false" aria-controls="inline-panel-EXP-02">
             <span class="question-meta">
@@ -1202,11 +1133,10 @@
                 <span class="meta-dot" aria-hidden="true">·</span>
                 <span class="landmark-label">Artisan Forge</span>
               </span>
-              <span class="status-pill" data-status="preparation">In Preparation</span>
             </span>
             <span class="question-hook-text">What is an ethical AI product actually good for?</span>
             <span class="question-footer">
-              <span><span class="question-building-name">Applied AI Ethics</span> · The Builder</span>
+              <span class="question-building-name">Applied AI Ethics</span>
               <span class="question-cue" aria-hidden="true">Inspect &rarr;</span>
             </span>
           </button>
@@ -1219,7 +1149,7 @@
           </div>
         </li>
 
-        <!-- 3. The Philosopher — Garden in the Citadel (Garden) -->
+        <!-- 3. Garden in the Citadel (Garden) -->
         <li class="question-item" data-question-building="EXP-03" data-accent="sage" data-highlighted="false" data-selected="false">
           <button type="button" class="question-trigger" aria-expanded="false" aria-controls="inline-panel-EXP-03">
             <span class="question-meta">
@@ -1228,11 +1158,10 @@
                 <span class="meta-dot" aria-hidden="true">·</span>
                 <span class="landmark-label">Garden in the Citadel</span>
               </span>
-              <span class="status-pill" data-status="preparation">In Preparation</span>
             </span>
             <span class="question-hook-text">When machines take over doing, what does it take to flourish?</span>
             <span class="question-footer">
-              <span><span class="question-building-name">Garden in the Citadel</span> · The Philosopher</span>
+              <span class="question-building-name">Garden in the Citadel</span>
               <span class="question-cue" aria-hidden="true">Inspect &rarr;</span>
             </span>
           </button>
@@ -1245,7 +1174,7 @@
           </div>
         </li>
 
-        <!-- 4. The Practitioner — Kairos OS (Horologion) -->
+        <!-- 4. Kairos OS (Horologion) -->
         <li class="question-item" data-question-building="EXP-04" data-accent="cobalt" data-highlighted="false" data-selected="false">
           <button type="button" class="question-trigger" aria-expanded="false" aria-controls="inline-panel-EXP-04">
             <span class="question-meta">
@@ -1254,11 +1183,10 @@
                 <span class="meta-dot" aria-hidden="true">·</span>
                 <span class="landmark-label">Horologion</span>
               </span>
-              <span class="status-pill" data-status="preparation">In Preparation</span>
             </span>
             <span class="question-hook-text">When machines own the clock, what is left for us?</span>
             <span class="question-footer">
-              <span><span class="question-building-name">Kairos OS</span> · The Practitioner</span>
+              <span class="question-building-name">Kairos OS</span>
               <span class="question-cue" aria-hidden="true">Inspect &rarr;</span>
             </span>
           </button>
@@ -1420,15 +1348,7 @@
                 </g>
               </g>
 
-              <!-- Central Agora Reset Node -->
-              <g class="town-building" data-building-id="AGORA" data-active="false" data-dimmed="false" tabindex="0" role="button" aria-label="The Central Agora Basin — Return to full Polis overview">
-                <polygon points="738,418 785,396 832,418 785,440" fill="var(--cast-shadow)" transform="translate(8, 6)"/>
-                <polygon points="732,412 785,388 838,412 785,436" fill="var(--marble-light)" stroke="#D47A1C" stroke-width="2"/>
-                <polygon points="732,412 785,436 785,446 732,422" fill="var(--marble-mid)" stroke="var(--cliff-shadow)" stroke-width="1.5"/>
-                <polygon points="785,436 838,412 838,422 785,446" fill="var(--marble-shadow)" stroke="var(--cliff-shadow)" stroke-width="1.5"/>
-                <polygon points="756,410 785,396 814,410 785,424" fill="#D47A1C" opacity="0.28"/>
-                <circle cx="785" cy="410" r="7" fill="#3B97A8" stroke="var(--marble-light)" stroke-width="2"/>
-              </g>
+              <!-- Center of the island intentionally left open for the future Agora discussion forum -->
 
               <!-- Ambient Olive Groves & Swaying Cypress Trees -->
               <g id="island-groves">
@@ -1693,16 +1613,6 @@
                 </g>
               </g>
 
-              <!-- ── EXPLORER OWL TOKEN ── -->
-              <g id="town-explorer" transform="translate(785, 412)">
-                <circle cx="0" cy="0" r="21" fill="#F2B249" opacity="0.3"/>
-                <circle cx="0" cy="0" r="11.5" fill="#1C252C" stroke="#F2B249" stroke-width="2.6"/>
-                <circle cx="-3.8" cy="-2" r="2.2" fill="#F5EFE6"/>
-                <circle cx="3.8" cy="-2" r="2.2" fill="#F5EFE6"/>
-                <polygon points="0,0 -3,5 3,5" fill="#F2B249"/>
-                <rect x="-36" y="-34" width="72" height="15" rx="7.5" fill="#1C252C" stroke="#F2B249" stroke-width="1.3"/>
-                <text x="0" y="-23.5" text-anchor="middle" fill="#F5EFE6" font-family="monospace" font-size="8.5" font-weight="bold">EXPLORER</text>
-              </g>
               </g><!-- /#polis-island-world -->
             </g>
           </svg>
@@ -1720,18 +1630,14 @@
         <!-- Step 2 Click-to-Inspect Preview Drawer -->
         <aside id="temple-inspector-drawer" class="temple-drawer" data-open="false" data-building="" aria-live="polite" aria-label="Building preview">
           <div class="inspector-banner">
-            <div class="inspector-badges">
-              <span id="inspector-route-badge" class="inspector-route-pill">Civilization · Acropolis</span>
-              <span id="inspector-status-badge" class="status-pill" data-status="draft">Explore Now</span>
-            </div>
             <button type="button" class="drawer-close-btn" data-reset-camera="true">
-              &larr; Full Polis
+              &larr; Back to the Polis
             </button>
           </div>
 
           <div class="floating-card-summary">
             <p id="inspector-question-hook" class="inspector-question-hook">Can AI break the innovation bottleneck—or will it just accelerate the treadmill?</p>
-            <h2 id="town-hud-building" class="floating-card-title">The Strategist: The Next Gateway</h2>
+            <h2 id="town-hud-building" class="floating-card-title">The Next Gateway</h2>
             <p id="inspector-core-thesis" class="floating-card-thesis">
               Some thresholds only open one way. Humanity did not go back on agriculture, or the mechanical engine. I'm a historian by training, and I think we are standing in front of another one-way gateway. For decades innovation has felt like a Red Queen's Race: ever more effort to stay roughly where we are. Is AI the exit? I don't know yet. The Next Gateway is where I work on that question.
             </p>
@@ -1749,11 +1655,10 @@
     <div class="bento-grid">
       <article class="chamber-card" data-chamber-id="EXP-01" data-accent="amber">
         <div class="chamber-meta">
-          <span class="chamber-id">Civilization · Acropolis</span>
-          <span class="status-pill" data-status="draft">Explore Now</span>
+          <span class="chamber-id">Civilization</span>
         </div>
         <p class="chamber-question">Can AI break the innovation bottleneck—or will it just accelerate the treadmill?</p>
-        <h2>The Strategist: The Next Gateway</h2>
+        <h2>The Next Gateway</h2>
         <p>Some thresholds only open one way. Humanity did not go back on agriculture, or the mechanical engine. I'm a historian by training, and I think we are standing in front of another one-way gateway. For decades innovation has felt like a Red Queen's Race: ever more effort to stay roughly where we are. Is AI the exit? I don't know yet. The Next Gateway is where I work on that question.</p>
         <div class="card-actions">
           <a href="/strategist/" class="enter-btn">Enter The Next Gateway &rarr;</a>
@@ -1762,11 +1667,10 @@
 
       <article class="chamber-card" data-chamber-id="EXP-02" data-accent="copper">
         <div class="chamber-meta">
-          <span class="chamber-id">Technology · Artisan Forge</span>
-          <span class="status-pill" data-status="preparation">In Preparation</span>
+          <span class="chamber-id">Technology</span>
         </div>
         <p class="chamber-question">What is an ethical AI product actually good for?</p>
-        <h2>The Builder: Applied AI Ethics</h2>
+        <h2>Applied AI Ethics</h2>
         <p>Most AI ethics tells you what not to build. I keep getting stuck on the question it leaves open: what is an ethical AI product good for? My working answer is that it should leave people with more agency, mastery, and judgment than they had before. In an era where AI can build anything, should we start focusing on products that foster internal goods? I test that answer with my students at CU Boulder and in my own product work. Here is where it stands, and where it still breaks.</p>
         <div class="card-actions">
           <a href="/builder/" class="enter-btn">Enter Applied AI Ethics &rarr;</a>
@@ -1775,11 +1679,10 @@
 
       <article class="chamber-card" data-chamber-id="EXP-03" data-accent="sage">
         <div class="chamber-meta">
-          <span class="chamber-id">Philosophy · Garden in the Citadel</span>
-          <span class="status-pill" data-status="preparation">In Preparation</span>
+          <span class="chamber-id">Philosophy</span>
         </div>
         <p class="chamber-question">When machines take over doing, what does it take to flourish?</p>
-        <h2>The Philosopher: Garden in the Citadel</h2>
+        <h2>Garden in the Citadel</h2>
         <p>Stoicism has always been the philosophy of turbulent times. It was born as Alexander’s empire came apart, and Marcus Aurelius wrote his Meditations between plague and frontier wars. It is finding its readers again in the AI era. But the Stoicism most people meet is the inner citadel: the mind as a fortress nothing external can breach. I think that is only half the picture. A fortress protects; it doesn’t flourish. Flourishing comes from tending a garden inside the walls. What belongs in that garden is the question I keep bringing to the timeless works of Stoic philosophy.</p>
         <div class="card-actions">
           <a href="/philosopher/" class="enter-btn">Enter Garden in the Citadel &rarr;</a>
@@ -1788,11 +1691,10 @@
 
       <article class="chamber-card" data-chamber-id="EXP-04" data-accent="cobalt">
         <div class="chamber-meta">
-          <span class="chamber-id">Practice · Horologion</span>
-          <span class="status-pill" data-status="preparation">In Preparation</span>
+          <span class="chamber-id">Practice</span>
         </div>
         <p class="chamber-question">When machines own the clock, what is left for us?</p>
-        <h2>The Practitioner: Kairos OS</h2>
+        <h2>Kairos OS</h2>
         <p>The Greeks had two words for time. Chronos is the clock: schedules, backlogs, throughput. Kairos is the right moment, and the nerve to act on it. Machines are about to own Chronos. So what is left for us? My bet is two things. Commitment, because nothing is at stake for a machine. And curiosity, because if AI really is a gateway, nobody has a map of the far side, and exploring is the best thing we bring to it. Kairos OS is the system I’m building to test that bet on my own working days. Some of it works, some doesn’t yet. I write up both.</p>
         <div class="card-actions">
           <a href="/practitioner/" class="enter-btn">Enter Kairos OS &rarr;</a>
@@ -1801,11 +1703,10 @@
 
       <article class="chamber-card" data-chamber-id="HARBOR" data-accent="amber">
         <div class="chamber-meta">
-          <span class="chamber-id">Author · Harbor Stoa</span>
-          <span class="status-pill" data-status="live">Explore Now</span>
+          <span class="chamber-id">Author</span>
         </div>
         <p class="chamber-question">How do we turn raw information into knowledge we trust and act upon?</p>
-        <h2>Harbor Stoa: About Me</h2>
+        <h2>About Me</h2>
         <p>I’m Nikolaus Klassen. My path to the AI era started in the humanities, with a PhD in Classics and Cultural History studying how societies adapt old patterns of thought when their world shifts. Today, I’m a Technical Program Manager at Google, where I help build and deploy agentic AI systems. Between those two worlds, I teach Applied AI Ethics at CU Boulder. Across ancient texts, modern data pipelines, and autonomous agents, I’m drawn to the same underlying question: how do we turn raw information into knowledge we trust and act upon? This island is my workshop for thinking in public across all three roles.</p>
         <div class="card-actions">
           <a href="/about/" class="enter-btn">Enter About Me &rarr;</a>

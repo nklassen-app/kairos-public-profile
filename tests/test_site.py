@@ -216,7 +216,8 @@ def test_graphic_town_and_lab_structure_present() -> None:
     assert "@media (max-width: 1023px)" in html
     assert "@media (max-width: 480px)" in html
     assert 'class="building-pill-inner"' in html
-    assert 'class="hero-eyebrow">AI ERA · A POLIS OF IDEAS<' in html
+    assert "Living in the AI Era." in html
+    assert "A Polis of Ideas." in html
     assert 'id="hero-headline"' in html
     assert "ONLINE // V1.0" not in html
     assert "waterfall-grad" not in html
@@ -231,9 +232,9 @@ def test_graphic_town_and_lab_structure_present() -> None:
     assert 'data-view="lore"' not in html
     assert 'aria-label="AI Era Manifesto"' not in html
 
-    # Interactive Graphic Town Map SVG & Buildings (including HARBOR -> About Me and isometric routes)
+    # Interactive Graphic Town Map SVG & Buildings (center open for future forum, no explorer token)
     assert 'id="citadel-town-map"' in html
-    assert 'id="town-explorer"' in html
+    assert 'id="town-explorer"' not in html
     assert 'id="world-camera"' in html
     for building_id in ("EXP-01", "EXP-02", "EXP-03", "EXP-04", "HARBOR"):
         assert f'data-building-id="{building_id}"' in html, f"Missing town building {building_id}"
@@ -244,26 +245,26 @@ def test_graphic_town_and_lab_structure_present() -> None:
     assert "About Me" in html
     assert 'class="floating-bottom-dock"' not in html
 
-    # Five building descriptions preserved verbatim (4 inquiries + Harbor Stoa: About Me)
+    # Five building descriptions preserved verbatim (role-free area titles + Harbor Stoa: About Me)
     expected_topic_cards = [
         (
-            "The Strategist: The Next Gateway",
+            "The Next Gateway",
             "I'm a historian by training, and I think we are standing in front of another one-way gateway.",
         ),
         (
-            "The Builder: Applied AI Ethics",
+            "Applied AI Ethics",
             "Most AI ethics tells you what not to build. I keep getting stuck on the question it leaves open: what is an ethical AI product good for?",
         ),
         (
-            "The Philosopher: Garden in the Citadel",
+            "Garden in the Citadel",
             "What belongs in that garden is the question I keep bringing to the timeless works of Stoic philosophy.",
         ),
         (
-            "The Practitioner: Kairos OS",
+            "Kairos OS",
             "The Greeks had two words for time. Chronos is the clock: schedules, backlogs, throughput.",
         ),
         (
-            "Harbor Stoa: About Me",
+            "About Me",
             "I’m Nikolaus Klassen. My path to the AI era started in the humanities, with a PhD in Classics and Cultural History",
         ),
     ]
@@ -284,10 +285,6 @@ def test_graphic_town_and_lab_structure_present() -> None:
     img_header = profile_img.read_bytes()[:1024]
     for forbidden_exif in (b"SM-G970U", b"2021:08:05", b"L12XLLD00SM", b"\x25\x88"):
         assert forbidden_exif not in img_header, f"Private EXIF/GPS tag {forbidden_exif!r} still present in profile.jpg"
-
-    # Landmark roles represented across the Polis
-    for role in ("Builder", "Strategist", "Philosopher", "Practitioner"):
-        assert role in html, f"Missing landmark role {role}"
 
     # Visual polish & pill refinement: centered island viewBox, 5 tightly fitted plinth-anchored pill badges
     assert 'viewBox="0 -30 1600 980"' in html
@@ -339,14 +336,11 @@ if (ctrl.getState().mode !== 'lab') {
   throw new Error('Expected initial mode to be lab');
 }
 
-// 2. Visiting each building (including HARBOR -> About Me) moves the explorer, zooms camera, and opens drawer
+// 2. Visiting each building (including HARBOR -> About Me) zooms camera and opens drawer
 for (const expId of ['EXP-01', 'EXP-02', 'EXP-03', 'EXP-04', 'HARBOR']) {
   const st = ctrl.visitBuilding(expId);
   if (st.activeChamber !== expId || st.drawerOpen !== true) {
     throw new Error(`Expected activeChamber=${expId} and drawerOpen=true, got ${JSON.stringify(st)}`);
-  }
-  if (!st.explorerPos || typeof st.explorerPos.x !== 'number' || typeof st.explorerPos.y !== 'number') {
-    throw new Error(`Expected numeric explorerPos for ${expId}`);
   }
   if (!st.camera || st.camera.zoom <= 1) {
     throw new Error(`Expected camera to zoom in when visiting ${expId}`);
@@ -556,14 +550,15 @@ def test_enter_button_comes_before_the_summary_on_phones() -> None:
     assert inline_actions and inline_desc and int(inline_actions.group(1)) < int(inline_desc.group(1))
 
 
-def test_phone_pills_show_names_only_and_the_explorer_steps_aside() -> None:
+def test_phone_pills_show_names_only_and_explorer_is_removed() -> None:
     html = INDEX_HTML.read_text(encoding="utf-8")
     pills = re.findall(r'<g class="building-pill-inner">(.*?)</g>', html, re.DOTALL)
     assert len(pills) == 5
     for pill in pills:
         assert "pill-bg-full" in pill and "pill-bg-short" in pill, "each pill needs a full and a name-only background"
+    assert 'id="town-explorer"' not in html
     phone = _phone_css(html)
-    for hidden in (".pill-sep", ".building-pill-route", ".pill-bg-full", "#town-explorer"):
+    for hidden in (".pill-sep", ".building-pill-route", ".pill-bg-full"):
         assert re.search(rf"{re.escape(hidden)}[^{{]*\{{[^}}]*display:\s*none", phone), f"{hidden} must hide on phones"
 
 
