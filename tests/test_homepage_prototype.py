@@ -134,6 +134,13 @@ def test_decluttered_header_hero_and_empty_island_center() -> None:
         assert old_role_title not in html, f"Role prefix should be removed from card title: {old_role_title}"
         assert old_role_title not in js, f"Role prefix should be removed from lab.js title: {old_role_title}"
 
+    # Card Grid view and redundant Polis/Card Grid mode buttons removed
+    assert "Card Grid" not in html
+    assert "bento-grid" not in html
+    assert "chamber-card" not in html
+    assert "data-subview" not in html
+    assert "setSubview" not in js
+
     # No internal A/B prototype switcher ships in the public page
     assert "data-headline-variant" not in html
     assert "ab-switcher" not in html
@@ -155,8 +162,9 @@ def test_question_first_rows_and_verbatim_prose_preserved() -> None:
         assert f'href="{href}"' in html, f"Missing room link {href}"
 
     for building_id, prose in VERBATIM_DESCRIPTIONS.items():
-        assert prose in html, f"Verbatim description altered or missing in HTML for {building_id}"
         assert prose in js, f"Verbatim description altered or missing in lab.js for {building_id}"
+        if building_id != "HARBOR":
+            assert prose in html, f"Verbatim description altered or missing in HTML for {building_id}"
 
 
 def test_split_stage_dimming_bloom_and_mobile_accordion_styles() -> None:
@@ -350,6 +358,12 @@ function makeEl(id, attrs) {
       for (const fn of (listeners[ev] || [])) fn(e);
     },
     focus() { el.focused = true; },
+    contains(other) { return other === el || children.includes(other); },
+    closest(sel) {
+      if (sel === '#temple-inspector-drawer' && el.id === 'temple-inspector-drawer') return el;
+      if (sel === '.question-inline-panel' && el.attrs['data-mock-inline'] === 'true') return el;
+      return null;
+    },
     querySelector(sel) {
       if (sel === '.question-trigger') return children[0] || null;
       return null;
@@ -394,28 +408,21 @@ const buildingNodes = ['EXP-01', 'EXP-02', 'EXP-03', 'EXP-04', 'HARBOR'].map((bi
 const pathNodes = ['EXP-01', 'EXP-02', 'EXP-03', 'EXP-04', 'HARBOR'].map((bid) =>
   makeEl(`p-${bid}`, { 'data-path-to': bid })
 );
-const subviewButtons = ['town', 'cards'].map((sv) =>
-  makeEl(`svb-${sv}`, { 'data-subview-select': sv })
-);
-const subviewBlocks = ['town', 'cards'].map((sv) =>
-  makeEl(`sv-${sv}`, { 'data-subview': sv })
-);
 const visitButtons = [makeEl('about-btn', { 'data-visit-building': 'HARBOR' })];
 const resetCamButtons = [makeEl('close-btn', { 'data-reset-camera': 'true' })];
-const chamberCards = [];
+const outsideEl = makeEl('aegean-sea-bg');
+const insideDrawerChild = makeEl('drawer-text');
+ids['temple-inspector-drawer']._addChild(insideDrawerChild);
 
 const doc = {
   body,
   getElementById(id) { return ids[id] || null; },
   querySelectorAll(sel) {
     const map = {
-      '[data-subview-select]': subviewButtons,
       '[data-building-id]': buildingNodes,
       '[data-question-building]': questionItems,
       '[data-visit-building]': visitButtons,
       '[data-path-to]': pathNodes,
-      '[data-chamber-id]': chamberCards,
-      '[data-subview]': subviewBlocks,
       '[data-reset-camera]': resetCamButtons
     };
     return map[sel] || [];
@@ -499,6 +506,24 @@ if (ids['polis-stage-column'].getAttribute('data-collapsed') !== 'true' || ids['
 ids['mobile-map-toggle'].dispatch('click');
 if (ids['polis-stage-column'].getAttribute('data-collapsed') !== 'false' || ids['mobile-map-toggle'].getAttribute('aria-expanded') !== 'true') {
   throw new Error('Clicking #mobile-map-toggle again must expand Polis stage');
+}
+
+// 9. Clicking inside the open card keeps it open; clicking outside dismisses it back to full Polis
+b1.dispatch('click');
+if (ids['temple-inspector-drawer'].getAttribute('data-open') !== 'true') {
+  throw new Error('Expected click on building to open drawer before outside-click check');
+}
+for (const fn of (docListeners.click || [])) fn({ target: insideDrawerChild });
+if (ids['temple-inspector-drawer'].getAttribute('data-open') !== 'true') {
+  throw new Error('Clicking inside the preview card must NOT dismiss it');
+}
+ids['sky-toggle-btn'].dispatch('click');
+if (ids['temple-inspector-drawer'].getAttribute('data-open') !== 'true') {
+  throw new Error('Toggling Day/Night must NOT dismiss the open preview card');
+}
+for (const fn of (docListeners.click || [])) fn({ target: outsideEl });
+if (ids['temple-inspector-drawer'].getAttribute('data-open') !== 'false') {
+  throw new Error('Clicking outside the preview card must dismiss it back to full Polis');
 }
 
 console.log('BIND_DOM_SYNC_OK');

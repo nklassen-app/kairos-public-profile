@@ -156,7 +156,6 @@
   function createLabController() {
     var state = {
       mode: "lab",
-      subview: "town",
       sky: "helios",
       mapCollapsed: false,
       activeChamber: null,
@@ -175,7 +174,6 @@
 
       return {
         mode: state.mode,
-        subview: state.subview,
         sky: state.sky,
         heroHeadline: HOMEPAGE_CONFIG.hero.headline,
         mapCollapsed: state.mapCollapsed,
@@ -190,18 +188,6 @@
         buildingInfo: activeBld,
         previewInfo: previewBld
       };
-    }
-
-    function setSubview(nextSubview) {
-      if (nextSubview !== "town" && nextSubview !== "cards") {
-        return getState();
-      }
-      state.mode = "lab";
-      state.subview = nextSubview;
-      if (nextSubview === "cards") {
-        state.hoveredBuilding = null;
-      }
-      return getState();
     }
 
     function toggleSky() {
@@ -245,7 +231,6 @@
 
     function resetCamera() {
       state.mode = "lab";
-      state.subview = "town";
       state.activeChamber = null;
       state.highlightedChamber = null;
       state.hoveredBuilding = null;
@@ -265,7 +250,6 @@
       }
       var target = BUILDINGS[buildingId];
       state.mode = "lab";
-      state.subview = "town";
       state.activeChamber = buildingId;
       state.highlightedChamber = buildingId;
       state.hoveredBuilding = null;
@@ -290,7 +274,6 @@
       BUILDINGS: BUILDINGS,
       ROUTE_TO_BUILDING: ROUTE_TO_BUILDING,
       getState: getState,
-      setSubview: setSubview,
       toggleSky: toggleSky,
       toggleMapCollapsed: toggleMapCollapsed,
       hoverBuilding: hoverBuilding,
@@ -308,13 +291,10 @@
       return null;
     }
     var ctrl = createLabController();
-    var subviewButtons = doc.querySelectorAll("[data-subview-select]");
     var buildingNodes = doc.querySelectorAll("[data-building-id]");
     var questionItems = doc.querySelectorAll("[data-question-building]");
     var visitButtons = doc.querySelectorAll("[data-visit-building]");
     var pathNodes = doc.querySelectorAll("[data-path-to]");
-    var chamberCards = doc.querySelectorAll("[data-chamber-id]");
-    var subviewBlocks = doc.querySelectorAll("[data-subview]");
     var resetCamButtons = doc.querySelectorAll("[data-reset-camera]");
 
     var skyToggleBtn = doc.getElementById("sky-toggle-btn");
@@ -350,7 +330,6 @@
 
     function render() {
       var current = ctrl.getState();
-      doc.body.setAttribute("data-subview-mode", current.subview);
       doc.body.setAttribute("data-sky", current.sky);
 
       if (skyToggleBtn) {
@@ -372,23 +351,6 @@
         mobileMapToggleBtn.textContent = current.mapCollapsed
           ? "Show Polis Map"
           : "Hide Polis Map";
-      }
-
-      for (var sv = 0; sv < subviewBlocks.length; sv++) {
-        var sBlock = subviewBlocks[sv];
-        var sType = sBlock.getAttribute("data-subview");
-        var hideSub = sType !== current.subview;
-        sBlock.hidden = hideSub;
-        sBlock.classList.toggle("hidden", hideSub);
-      }
-
-      for (var sb = 0; sb < subviewButtons.length; sb++) {
-        var sBtn = subviewButtons[sb];
-        var isSub =
-          sBtn.getAttribute("data-subview-select") === current.subview &&
-          !(current.drawerOpen && current.activeChamber === "HARBOR");
-        sBtn.setAttribute("aria-pressed", isSub ? "true" : "false");
-        sBtn.classList.toggle("is-active", isSub);
       }
 
       for (var vb = 0; vb < visitButtons.length; vb++) {
@@ -480,31 +442,11 @@
           drawerLinkEl.textContent = info.ctaLabel + " →";
         }
       }
-
-      for (var k = 0; k < chamberCards.length; k++) {
-        var card = chamberCards[k];
-        var cid = card.getAttribute("data-chamber-id");
-        card.setAttribute(
-          "data-highlighted",
-          current.highlightedChamber === cid ? "true" : "false"
-        );
-      }
-    }
-
-    for (var sb = 0; sb < subviewButtons.length; sb++) {
-      subviewButtons[sb].addEventListener("click", function (ev) {
-        var targetSub = ev.currentTarget.getAttribute("data-subview-select");
-        if (targetSub === "town") {
-          ctrl.resetCamera();
-        } else {
-          ctrl.setSubview(targetSub);
-        }
-        render();
-      });
     }
 
     for (var vb = 0; vb < visitButtons.length; vb++) {
       visitButtons[vb].addEventListener("click", function (ev) {
+        ev.stopPropagation();
         lastTriggerEl = ev.currentTarget;
         ctrl.toggleBuilding(ev.currentTarget.getAttribute("data-visit-building"));
         render();
@@ -512,21 +454,24 @@
     }
 
     if (skyToggleBtn) {
-      skyToggleBtn.addEventListener("click", function () {
+      skyToggleBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
         ctrl.toggleSky();
         render();
       });
     }
 
     if (mobileMapToggleBtn) {
-      mobileMapToggleBtn.addEventListener("click", function () {
+      mobileMapToggleBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
         ctrl.toggleMapCollapsed();
         render();
       });
     }
 
     for (var rc = 0; rc < resetCamButtons.length; rc++) {
-      resetCamButtons[rc].addEventListener("click", function () {
+      resetCamButtons[rc].addEventListener("click", function (ev) {
+        ev.stopPropagation();
         ctrl.dismissDrawer();
         render();
       });
@@ -556,7 +501,8 @@
           ctrl.clearHover(qId);
           render();
         });
-        trigger.addEventListener("click", function () {
+        trigger.addEventListener("click", function (ev) {
+          ev.stopPropagation();
           lastTriggerEl = trigger;
           ctrl.toggleBuilding(qId);
           render();
@@ -610,6 +556,32 @@
       });
     }
 
+    // Clicking outside the preview card (or open mobile inline panel) returns to the full Polis
+    doc.addEventListener("click", function (ev) {
+      if (!ctrl.getState().drawerOpen) {
+        return;
+      }
+      var target = ev && ev.target;
+      if (target) {
+        if (
+          inspectorDrawer &&
+          typeof inspectorDrawer.contains === "function" &&
+          inspectorDrawer.contains(target)
+        ) {
+          return;
+        }
+        if (
+          typeof target.closest === "function" &&
+          (target.closest("#temple-inspector-drawer") ||
+            target.closest(".question-inline-panel"))
+        ) {
+          return;
+        }
+      }
+      ctrl.dismissDrawer();
+      render();
+    });
+
     // Global Escape key dismisses preview drawer cleanly
     doc.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape" && ctrl.getState().drawerOpen) {
@@ -641,17 +613,6 @@
         parallaxOffset.x = 0;
         parallaxOffset.y = 0;
         updateCameraTransform();
-      });
-    }
-
-    for (var k = 0; k < chamberCards.length; k++) {
-      chamberCards[k].addEventListener("click", function (ev) {
-        if (ev.target && ev.target.closest && ev.target.closest("a")) {
-          return;
-        }
-        var cid = ev.currentTarget.getAttribute("data-chamber-id");
-        ctrl.visitBuilding(cid);
-        render();
       });
     }
 

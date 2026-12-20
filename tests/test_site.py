@@ -222,12 +222,13 @@ def test_graphic_town_and_lab_structure_present() -> None:
     assert "ONLINE // V1.0" not in html
     assert "waterfall-grad" not in html
 
-    # Quiet secondary utility navigation (mode friction retired from hero)
+    # Quiet secondary utility navigation (Card Grid and mode switching retired)
     nav_match = re.search(r'<nav class="utility-nav[^"]*"[^>]*>(.*?)</nav>', html, re.DOTALL)
     assert nav_match, "Expected quiet top-right utility navigation"
     nav_html = nav_match.group(1)
     assert "Manifesto" not in nav_html
-    for item in ("Polis", "Card Grid", "About Me", "Day"):
+    assert "Card Grid" not in nav_html
+    for item in ("About Me", "Day"):
         assert item in nav_html, f"Expected '{item}' in top-right utility navigation"
     assert 'data-view="lore"' not in html
     assert 'aria-label="AI Era Manifesto"' not in html
@@ -240,12 +241,13 @@ def test_graphic_town_and_lab_structure_present() -> None:
         assert f'data-building-id="{building_id}"' in html, f"Missing town building {building_id}"
     for route_path in ("/about", "/builder", "/strategist", "/philosopher", "/practitioner"):
         assert f'data-route="{route_path}"' in html, f"Missing isometric landmark route {route_path}"
-        assert f'href="{route_path}/"' in html, f"Missing Enter button href='{route_path}/'"
+        if route_path != "/about":
+            assert f'href="{route_path}/"' in html, f"Missing Enter button href='{route_path}/'"
     assert 'id="drawer-link"' in html
     assert "About Me" in html
     assert 'class="floating-bottom-dock"' not in html
 
-    # Five building descriptions preserved verbatim (role-free area titles + Harbor Stoa: About Me)
+    # Five building descriptions preserved verbatim (4 inline inquiries + Harbor Stoa in lab.js)
     expected_topic_cards = [
         (
             "The Next Gateway",
@@ -271,7 +273,9 @@ def test_graphic_town_and_lab_structure_present() -> None:
     lab_js_text = LAB_JS.read_text(encoding="utf-8")
     for card_title, card_snippet in expected_topic_cards:
         assert card_title in html and card_title in lab_js_text, f"Missing topic card title: {card_title}"
-        assert card_snippet in html and card_snippet in lab_js_text, f"Missing topic card copy: {card_snippet}"
+        assert card_snippet in lab_js_text, f"Missing topic card copy in lab.js: {card_snippet}"
+        if card_title != "About Me":
+            assert card_snippet in html, f"Missing topic card copy in HTML: {card_snippet}"
 
     # Verify all 5 interior subpages and sanitized portrait photo exist
     for slug in ("strategist", "builder", "philosopher", "practitioner", "about"):

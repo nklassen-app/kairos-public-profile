@@ -787,62 +787,7 @@
     outline-offset: 3px;
   }
 
-  /* ── 6. Secondary Card Grid Subview ── */
-  .standard-container {
-    max-width: 74rem;
-    margin: 0 auto;
-    padding: 2rem 1.25rem 3.5rem;
-  }
-
-  .bento-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-  }
-
-  .chamber-card {
-    --chamber-accent: var(--amber);
-    background: var(--surface-elevated);
-    border: 1px solid var(--rule-strong);
-    border-top: 4px solid var(--chamber-accent);
-    border-radius: 12px;
-    padding: 1.4rem;
-    cursor: pointer;
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
-  }
-
-  .chamber-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 28px rgba(28, 37, 44, 0.12);
-  }
-
-  .chamber-card[data-accent="amber"] { --chamber-accent: var(--amber); }
-  .chamber-card[data-accent="copper"] { --chamber-accent: var(--copper); }
-  .chamber-card[data-accent="sage"] { --chamber-accent: var(--sage); }
-  .chamber-card[data-accent="cobalt"] { --chamber-accent: var(--cobalt); }
-
-  .chamber-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .chamber-id { color: var(--chamber-accent); font-weight: 700; }
-
-  .chamber-question {
-    margin: 0 0 0.6rem;
-    font-style: italic;
-    font-weight: 600;
-    color: var(--terracotta);
-    font-size: 1.12rem;
-    line-height: 1.32;
-  }
-
-  /* ── 7. Mobile & Tablet Question-First Vertical Flow (< 1024px) ── */
+  /* ── 6. Mobile & Tablet Question-First Vertical Flow (< 1024px) ── */
   @media (max-width: 1023px) {
     .site-header {
       padding: 0.65rem 0;
@@ -1024,10 +969,6 @@
     .floating-card-summary .floating-card-thesis {
       order: 3;
     }
-
-    .bento-grid {
-      grid-template-columns: 1fr;
-    }
   }
 
   @media (max-width: 480px) {
@@ -1059,7 +1000,7 @@
   }
 </style>
 </head>
-<body data-subview-mode="town" data-sky="helios">
+<body data-sky="helios">
 
 <!-- ── Quiet Top Utility Bar ── -->
 <header class="site-header" role="banner">
@@ -1070,12 +1011,6 @@
     </button>
 
     <nav class="utility-nav" aria-label="Site controls">
-      <button type="button" class="utility-btn is-active" data-subview-select="town" aria-pressed="true">
-        Polis
-      </button>
-      <button type="button" class="utility-btn" data-subview-select="cards" aria-pressed="false">
-        Card Grid
-      </button>
       <button type="button" class="utility-btn" data-visit-building="HARBOR" aria-pressed="false">
         About Me
       </button>
@@ -1088,9 +1023,9 @@
 
 <main>
   <!-- ═══════════════════════════════════════════════════════════════════
-       DEFAULT EXPERIENCE: UNIFIED QUESTION-FIRST + SYNCED POLIS STAGE
+       UNIFIED QUESTION-FIRST + SYNCED POLIS STAGE
        ═══════════════════════════════════════════════════════════════════ -->
-  <section data-subview="town" class="polis-split-stage" aria-label="AI Era Inquiry and Interactive Polis">
+  <section class="polis-split-stage" aria-label="AI Era Inquiry and Interactive Polis">
     <!-- LEFT COLUMN (~42% Desktop): Intellectual Center + 4 Question Hooks -->
     <div class="inquiry-panel">
       <div class="inquiry-hero">
@@ -1647,71 +1582,6 @@
           </div>
         </aside>
       </div>
-    </div>
-  </section>
-
-  <!-- ── SECONDARY VIEW: CARD GRID ── -->
-  <section data-subview="cards" class="standard-container" hidden aria-label="Inquiry Card Grid">
-    <div class="bento-grid">
-      <article class="chamber-card" data-chamber-id="EXP-01" data-accent="amber">
-        <div class="chamber-meta">
-          <span class="chamber-id">Civilization</span>
-        </div>
-        <p class="chamber-question">Can AI break the innovation bottleneck—or will it just accelerate the treadmill?</p>
-        <h2>The Next Gateway</h2>
-        <p>Some thresholds only open one way. Humanity did not go back on agriculture, or the mechanical engine. I'm a historian by training, and I think we are standing in front of another one-way gateway. For decades innovation has felt like a Red Queen's Race: ever more effort to stay roughly where we are. Is AI the exit? I don't know yet. The Next Gateway is where I work on that question.</p>
-        <div class="card-actions">
-          <a href="/strategist/" class="enter-btn">Enter The Next Gateway &rarr;</a>
-        </div>
-      </article>
-
-      <article class="chamber-card" data-chamber-id="EXP-02" data-accent="copper">
-        <div class="chamber-meta">
-          <span class="chamber-id">Technology</span>
-        </div>
-        <p class="chamber-question">What is an ethical AI product actually good for?</p>
-        <h2>Applied AI Ethics</h2>
-        <p>Most AI ethics tells you what not to build. I keep getting stuck on the question it leaves open: what is an ethical AI product good for? My working answer is that it should leave people with more agency, mastery, and judgment than they had before. In an era where AI can build anything, should we start focusing on products that foster internal goods? I test that answer with my students at CU Boulder and in my own product work. Here is where it stands, and where it still breaks.</p>
-        <div class="card-actions">
-          <a href="/builder/" class="enter-btn">Enter Applied AI Ethics &rarr;</a>
-        </div>
-      </article>
-
-      <article class="chamber-card" data-chamber-id="EXP-03" data-accent="sage">
-        <div class="chamber-meta">
-          <span class="chamber-id">Philosophy</span>
-        </div>
-        <p class="chamber-question">When machines take over doing, what does it take to flourish?</p>
-        <h2>Garden in the Citadel</h2>
-        <p>Stoicism has always been the philosophy of turbulent times. It was born as Alexander’s empire came apart, and Marcus Aurelius wrote his Meditations between plague and frontier wars. It is finding its readers again in the AI era. But the Stoicism most people meet is the inner citadel: the mind as a fortress nothing external can breach. I think that is only half the picture. A fortress protects; it doesn’t flourish. Flourishing comes from tending a garden inside the walls. What belongs in that garden is the question I keep bringing to the timeless works of Stoic philosophy.</p>
-        <div class="card-actions">
-          <a href="/philosopher/" class="enter-btn">Enter Garden in the Citadel &rarr;</a>
-        </div>
-      </article>
-
-      <article class="chamber-card" data-chamber-id="EXP-04" data-accent="cobalt">
-        <div class="chamber-meta">
-          <span class="chamber-id">Practice</span>
-        </div>
-        <p class="chamber-question">When machines own the clock, what is left for us?</p>
-        <h2>Kairos OS</h2>
-        <p>The Greeks had two words for time. Chronos is the clock: schedules, backlogs, throughput. Kairos is the right moment, and the nerve to act on it. Machines are about to own Chronos. So what is left for us? My bet is two things. Commitment, because nothing is at stake for a machine. And curiosity, because if AI really is a gateway, nobody has a map of the far side, and exploring is the best thing we bring to it. Kairos OS is the system I’m building to test that bet on my own working days. Some of it works, some doesn’t yet. I write up both.</p>
-        <div class="card-actions">
-          <a href="/practitioner/" class="enter-btn">Enter Kairos OS &rarr;</a>
-        </div>
-      </article>
-
-      <article class="chamber-card" data-chamber-id="HARBOR" data-accent="amber">
-        <div class="chamber-meta">
-          <span class="chamber-id">Author</span>
-        </div>
-        <p class="chamber-question">How do we turn raw information into knowledge we trust and act upon?</p>
-        <h2>About Me</h2>
-        <p>I’m Nikolaus Klassen. My path to the AI era started in the humanities, with a PhD in Classics and Cultural History studying how societies adapt old patterns of thought when their world shifts. Today, I’m a Technical Program Manager at Google, where I help build and deploy agentic AI systems. Between those two worlds, I teach Applied AI Ethics at CU Boulder. Across ancient texts, modern data pipelines, and autonomous agents, I’m drawn to the same underlying question: how do we turn raw information into knowledge we trust and act upon? This island is my workshop for thinking in public across all three roles.</p>
-        <div class="card-actions">
-          <a href="/about/" class="enter-btn">Enter About Me &rarr;</a>
-        </div>
-      </article>
     </div>
   </section>
 </main>
