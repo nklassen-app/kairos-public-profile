@@ -33,11 +33,11 @@
           "Some thresholds only open one way. Humanity did not go back on agriculture, or the mechanical engine. I'm a historian by training, and I think we are standing in front of another one-way gateway. For decades innovation has felt like a Red Queen's Race: ever more effort to stay roughly where we are. Is AI the exit? I don't know yet. The Next Gateway is where I work on that question.",
         ctaLabel: "Enter The Next Gateway",
         accent: "amber",
-        x: 565,
-        y: 235,
-        camX: 160,
-        camY: 130,
-        zoom: 1.42
+        x: 557,
+        y: 232,
+        camX: 135,
+        camY: 110,
+        zoom: 1.32
       },
       {
         id: "builder",
@@ -56,11 +56,11 @@
           "Most AI ethics tells you what not to build. I keep getting stuck on the question it leaves open: what is an ethical AI product good for? My working answer is that it should leave people with more agency, mastery, and judgment than they had before. In an era where AI can build anything, should we start focusing on products that foster internal goods? I test that answer with my students at CU Boulder and in my own product work. Here is where it stands, and where it still breaks.",
         ctaLabel: "Enter Applied AI Ethics",
         accent: "copper",
-        x: 515,
-        y: 425,
-        camX: 190,
-        camY: -10,
-        zoom: 1.42
+        x: 501,
+        y: 434,
+        camX: 165,
+        camY: -12,
+        zoom: 1.32
       },
       {
         id: "philosopher",
@@ -80,11 +80,11 @@
           "Stoicism has always been the philosophy of turbulent times. It was born as Alexander’s empire came apart, and Marcus Aurelius wrote his Meditations between plague and frontier wars. It is finding its readers again in the AI era. But the Stoicism most people meet is the inner citadel: the mind as a fortress nothing external can breach. I think that is only half the picture. A fortress protects; it doesn’t flourish. Flourishing comes from tending a garden inside the walls. What belongs in that garden is the question I keep bringing to the timeless works of Stoic philosophy.",
         ctaLabel: "Enter Garden in the Citadel",
         accent: "sage",
-        x: 1055,
-        y: 385,
-        camX: -170,
-        camY: 20,
-        zoom: 1.42
+        x: 1079,
+        y: 396,
+        camX: -145,
+        camY: 15,
+        zoom: 1.32
       },
       {
         id: "practitioner",
@@ -103,11 +103,11 @@
           "The Greeks had two words for time. Chronos is the clock: schedules, backlogs, throughput. Kairos is the right moment, and the nerve to act on it. Machines are about to own Chronos. So what is left for us? My bet is two things. Commitment, because nothing is at stake for a machine. And curiosity, because if AI really is a gateway, nobody has a map of the far side, and exploring is the best thing we bring to it. Kairos OS is the system I’m building to test that bet on my own working days. Some of it works, some doesn’t yet. I write up both.",
         ctaLabel: "Enter Kairos OS",
         accent: "cobalt",
-        x: 865,
-        y: 255,
-        camX: -45,
-        camY: 120,
-        zoom: 1.42
+        x: 889,
+        y: 250,
+        camX: -40,
+        camY: 105,
+        zoom: 1.32
       }
     ],
     harbor: {
@@ -129,10 +129,10 @@
       ctaLabel: "Enter About Me",
       accent: "amber",
       x: 775,
-      y: 625,
+      y: 635,
       camX: 15,
-      camY: -140,
-      zoom: 1.38
+      camY: -120,
+      zoom: 1.3
     }
   };
 

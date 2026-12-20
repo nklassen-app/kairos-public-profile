@@ -152,6 +152,26 @@ def test_split_stage_dimming_bloom_and_mobile_accordion_styles() -> None:
     assert 'id="mobile-map-toggle"' in html
 
 
+def test_expanded_island_and_gently_enlarged_buildings() -> None:
+    html = INDEX_HTML.read_text(encoding="utf-8")
+
+    # Island terrain wrapper expands the Greek island to reduce excess surrounding water
+    island_match = re.search(
+        r'<g\s+id="polis-island-world"\s+transform="translate\([^)]+\)\s+scale\(([\d.]+),\s*([\d.]+)\)',
+        html,
+    )
+    assert island_match, "Expected #polis-island-world group with expansion scale transform"
+    sx, sy = float(island_match.group(1)), float(island_match.group(2))
+    assert sx >= 1.15 and sy >= 1.15, f"Expected island expansion >= 1.15, got ({sx}, {sy})"
+
+    # Each of the 5 interactive buildings gently expands its architecture via an inner .building-scale group
+    scales = re.findall(r'<g\s+class="building-scale"\s+transform="[^"]*scale\(([\d.]+)\)', html)
+    assert len(scales) == 5, f"Expected 5 gently expanded building groups, found {len(scales)}"
+    for val in scales:
+        factor = float(val)
+        assert 1.08 <= factor <= 1.25, f"Expected gentle building scale in [1.08, 1.25], got {factor}"
+
+
 def test_interactive_hook_controller_and_dom_sync_in_node() -> None:
     """Verify decoupled config, bidirectional sync, two-step disclosure, Escape, and A/B headline switch."""
     node_script = r"""
