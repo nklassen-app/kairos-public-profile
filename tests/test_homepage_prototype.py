@@ -172,6 +172,12 @@ def test_expanded_island_and_gently_enlarged_buildings() -> None:
         assert 1.08 <= factor <= 1.25, f"Expected gentle building scale in [1.08, 1.25], got {factor}"
 
 
+def test_horologion_tower_has_flat_roof_not_pointed_spire() -> None:
+    html = INDEX_HTML.read_text(encoding="utf-8")
+    assert 'id="horologion-flat-roof"' in html, "Expected flat roof group on the Horologion tower"
+    assert "910,132" not in html, "Pointed spire peak (910,132) must be removed from the Horologion tower"
+
+
 def test_interactive_hook_controller_and_dom_sync_in_node() -> None:
     """Verify decoupled config, bidirectional sync, two-step disclosure, Escape, and A/B headline switch."""
     node_script = r"""
