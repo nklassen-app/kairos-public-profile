@@ -315,6 +315,11 @@
 
     var parallaxOffset = { x: 0, y: 0 };
     var lastTriggerEl = null;
+    // Visitors who ask for less motion get no mouse parallax (the CSS stops the rest).
+    var reduceMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     function updateCameraTransform() {
       if (!worldCameraGroup) {
@@ -407,7 +412,7 @@
         if (showPill && current.previewInfo) {
           if (mapPillTagEl) {
             mapPillTagEl.textContent =
-              current.previewInfo.subject + " · " + current.previewInfo.landmark;
+              current.previewInfo.landmark + " · " + current.previewInfo.subject;
           }
           if (mapPillQuestionEl) {
             mapPillQuestionEl.textContent = current.previewInfo.questionHook;
@@ -506,6 +511,18 @@
           lastTriggerEl = trigger;
           ctrl.toggleBuilding(qId);
           render();
+          if (
+            ctrl.getState().drawerOpen &&
+            typeof window !== "undefined" &&
+            window.innerWidth >= 1024 &&
+            polisStageCol &&
+            typeof polisStageCol.scrollIntoView === "function"
+          ) {
+            polisStageCol.scrollIntoView({
+              behavior: reduceMotion ? "auto" : "smooth",
+              block: "nearest"
+            });
+          }
         });
       })(questionItems[qi]);
     }
@@ -592,12 +609,6 @@
         }
       }
     });
-
-    // Visitors who ask for less motion get no mouse parallax (the CSS stops the rest).
-    var reduceMotion =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (!reduceMotion && mapStageEl && typeof mapStageEl.addEventListener === "function") {
       mapStageEl.addEventListener("mousemove", function (ev) {

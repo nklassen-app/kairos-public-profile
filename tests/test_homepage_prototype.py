@@ -167,6 +167,18 @@ def test_question_first_rows_and_verbatim_prose_preserved() -> None:
         assert cta_label in html and cta_label in js, f"Missing CTA label {cta_label}"
         assert f'href="{href}"' in html, f"Missing room link {href}"
 
+        # Building name (.landmark-label) must appear before playing field (.subject-tag) on each card
+        card_match = re.search(
+            rf'<li[^>]*data-question-building="{building_id}"[^>]*>(.*?)</li>',
+            html,
+            re.DOTALL,
+        )
+        assert card_match, f"Missing card markup for {building_id}"
+        card_html = card_match.group(1)
+        assert card_html.index('class="landmark-label"') < card_html.index('class="subject-tag"'), (
+            f"Building name must come before playing field ({subject}) on card {building_id}"
+        )
+
     for building_id, prose in VERBATIM_DESCRIPTIONS.items():
         assert prose in js, f"Verbatim description altered or missing in lab.js for {building_id}"
         if building_id != "HARBOR":
@@ -176,8 +188,12 @@ def test_question_first_rows_and_verbatim_prose_preserved() -> None:
 def test_split_stage_dimming_bloom_and_mobile_accordion_styles() -> None:
     html = INDEX_HTML.read_text(encoding="utf-8")
 
-    # Split-stage grid for desktop and vertical question-first flow below 1024px
+    # Unified vertical layout on desktop & mobile: Hero -> Polis Map -> Question Cards below
     assert 'class="polis-split-stage"' in html
+    assert html.index('class="inquiry-hero"') < html.index('id="polis-stage-column"') < html.index('class="question-list"')
+    assert re.search(r"\.question-list\s*\{[^}]*grid-template-columns:\s*repeat\(2", html), (
+        "Desktop question cards should sit below the Polis map in a balanced 2-column grid"
+    )
     assert "@media (max-width: 1023px)" in html
     # Header left alignment matches inquiry panel padding (2.15rem)
     assert re.search(r"\.header-inner\s*\{[^}]*padding:\s*0\s+2\.15rem", html)
@@ -187,7 +203,7 @@ def test_split_stage_dimming_bloom_and_mobile_accordion_styles() -> None:
     assert re.search(r"#cbd5e1|rgba\(\s*203,\s*213,\s*225", html, re.IGNORECASE), (
         "Expected luminous #CBD5E1 outline bloom styling"
     )
-    # Prominent terracotta question hook on preview drawer and cards (>= 1.1rem, semibold/bold)
+    # Prominent terracotta question hook on preview drawer (>= 1.1rem, semibold/bold)
     q_style = re.search(r"\.inspector-question-hook\s*\{([^}]*)\}", html)
     assert q_style and "font-weight: 600" in q_style.group(1)
     size_match = re.search(r"font-size:\s*([\d.]+)rem", q_style.group(1))
@@ -196,7 +212,17 @@ def test_split_stage_dimming_bloom_and_mobile_accordion_styles() -> None:
     assert 'id="map-question-pill"' in html
     assert 'id="temple-inspector-drawer"' in html
     assert 'id="inspector-question-hook"' in html
-    # Mobile collapsible Polis toggle with no top dividing line and aspect-ratio-fitted expanded island
+
+    # Enlarged role-free building names on the Polis SVG (desktop & mobile)
+    pill_text_rule = re.search(r"\.town-building\s+\.building-pill-text\s*\{([^}]*)\}", html)
+    assert pill_text_rule, "Expected .building-pill-text rule"
+    pill_font = re.search(r"font-size:\s*([\d.]+)px", pill_text_rule.group(1))
+    assert pill_font and float(pill_font.group(1)) >= 15.0, "Building names on desktop map must be enlarged (>=15px)"
+    for pill_html in re.findall(r'<g class="building-pill-inner">(.*?)</g>', html, re.DOTALL):
+        for role_slug in ("/strategist", "/practitioner", "/builder", "/philosopher", "/about"):
+            assert role_slug not in pill_html, f"Role slug {role_slug} must be removed from building pill"
+
+    # Mobile collapsible Polis toggle with no top dividing line, aspect-ratio-fitted expanded island, and larger pills
     assert 'id="mobile-map-toggle"' in html
     mobile_css = html.split("@media (max-width: 1023px)")[1]
     stage_rule = re.search(r"\.polis-stage-column\s*\{([^}]*)\}", mobile_css)
@@ -209,6 +235,10 @@ def test_split_stage_dimming_bloom_and_mobile_accordion_styles() -> None:
     assert svg_rule
     mob_scale = re.search(r"scale\(([\d.]+)\)", svg_rule.group(1))
     assert mob_scale and float(mob_scale.group(1)) >= 1.2, "Mobile .polis-svg should scale >= 1.2 to trim excess water"
+    mob_pill_rule = re.search(r"\.building-pill-inner\s*\{([^}]*)\}", mobile_css)
+    assert mob_pill_rule
+    mob_pill_scale = re.search(r"scale\(([\d.]+)\)", mob_pill_rule.group(1))
+    assert mob_pill_scale and float(mob_pill_scale.group(1)) >= 1.55, "Mobile building names must be enlarged"
 
 
 def test_expanded_island_and_gently_enlarged_buildings() -> None:
@@ -244,7 +274,7 @@ const fs = require('fs');
 const vm = require('vm');
 
 const labJs = fs.readFileSync(process.argv[1], 'utf8');
-const sandbox = { console, module: { exports: {} }, exports: {} };
+const sandbox = { console, window: { innerWidth: 1280 }, module: { exports: {} }, exports: {} };
 vm.createContext(sandbox);
 vm.runInContext(labJs, sandbox);
 
@@ -340,7 +370,7 @@ const fs = require('fs');
 const vm = require('vm');
 
 const labJs = fs.readFileSync(process.argv[1], 'utf8');
-const sandbox = { console, module: { exports: {} }, exports: {} };
+const sandbox = { console, window: { innerWidth: 1280 }, module: { exports: {} }, exports: {} };
 vm.createContext(sandbox);
 vm.runInContext(labJs, sandbox);
 
@@ -462,6 +492,9 @@ if (b2.getAttribute('data-active') !== 'true' || b1.getAttribute('data-dimmed') 
 if (ids['map-question-pill'].getAttribute('data-visible') !== 'true') {
   throw new Error('Hover must show floating question pill');
 }
+if (ids['map-pill-tag'].textContent !== 'Artisan Forge · Technology') {
+  throw new Error(`Expected Building · Playing Field in map pill, got ${ids['map-pill-tag'].textContent}`);
+}
 if (ids['temple-inspector-drawer'].getAttribute('data-open') !== 'false') {
   throw new Error('Hover must NOT open full preview drawer');
 }
@@ -495,10 +528,15 @@ if (!b1.focused) {
   throw new Error('Escape must return focus to the last trigger element');
 }
 
-// 5. Clicking a question row trigger opens its preview/inline accordion and clicking again collapses it
+// 5. Clicking a question row trigger opens its preview/inline accordion, scrolls Polis into view on desktop, and clicking again collapses it
+let scrolledOpts = null;
+ids['polis-stage-column'].scrollIntoView = (opts) => { scrolledOpts = opts; };
 questionItems[0]._trigger.dispatch('click');
 if (questionItems[0].getAttribute('data-selected') !== 'true' || ids['temple-inspector-drawer'].getAttribute('data-open') !== 'true') {
   throw new Error('Clicking question trigger EXP-01 must select it and open preview');
+}
+if (!scrolledOpts || scrolledOpts.block !== 'nearest') {
+  throw new Error('Clicking a card below the Polis on desktop must scroll Polis stage into view');
 }
 questionItems[0]._trigger.dispatch('click');
 if (questionItems[0].getAttribute('data-selected') !== 'false' || ids['temple-inspector-drawer'].getAttribute('data-open') !== 'false') {

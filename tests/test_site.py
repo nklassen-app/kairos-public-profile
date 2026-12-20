@@ -290,26 +290,17 @@ def test_graphic_town_and_lab_structure_present() -> None:
     for forbidden_exif in (b"SM-G970U", b"2021:08:05", b"L12XLLD00SM", b"\x25\x88"):
         assert forbidden_exif not in img_header, f"Private EXIF/GPS tag {forbidden_exif!r} still present in profile.jpg"
 
-    # Visual polish & pill refinement: centered island viewBox, 5 tightly fitted plinth-anchored pill badges
+    # Visual polish & pill refinement: centered island viewBox, 5 role-free enlarged building pill badges
     assert 'viewBox="0 -30 1600 980"' in html
-    expected_pills = [
-        ("Acropolis", "/strategist"),
-        ("Horologion", "/practitioner"),
-        ("Artisan Forge", "/builder"),
-        ("Garden in the Citadel", "/philosopher"),
-        ("Harbor Stoa", "/about"),
-    ]
-    for bld_name, persona_slug in expected_pills:
-        expected_aria = f'aria-label="{bld_name} - {persona_slug}"'
-        expected_tspan = (
-            f'<tspan class="pill-name">{bld_name}</tspan>'
-            f'<tspan class="pill-sep"> - </tspan>'
-            f'<tspan class="building-pill-route"'
-        )
-        assert expected_aria in html, f"Missing landmark aria-label: {expected_aria}"
-        assert expected_tspan in html and f">{persona_slug}</tspan>" in html, (
-            f"Missing pill text '{bld_name} - {persona_slug}'"
-        )
+    for bld_name in (
+        "Acropolis",
+        "Horologion",
+        "Artisan Forge",
+        "Garden in the Citadel",
+        "Harbor Stoa",
+    ):
+        assert f'aria-label="{bld_name}"' in html, f"Missing landmark aria-label: {bld_name}"
+        assert f'<tspan class="pill-name">{bld_name}</tspan>' in html, f"Missing pill name '{bld_name}'"
     assert "building-leader-line" not in html
     assert 'id="se-slope-footpath"' in html
     assert 'id="horizon-islands"' in html
@@ -527,12 +518,8 @@ def test_mobile_question_first_stack_and_inline_accordion() -> None:
     html = INDEX_HTML.read_text(encoding="utf-8")
     phone = _phone_css(html)
 
-    # Order: Central Question Hero (1) -> Compact Polis Preview (2) -> 4 Question Cards (3)
-    hero_order = re.search(r"\.inquiry-hero\s*\{[^}]*order:\s*(\d+)", phone)
-    map_order = re.search(r"\.polis-stage-column\s*\{[^}]*order:\s*(\d+)", phone)
-    list_order = re.search(r"\.question-list\s*\{[^}]*order:\s*(\d+)", phone)
-    assert hero_order and map_order and list_order
-    assert int(hero_order.group(1)) < int(map_order.group(1)) < int(list_order.group(1))
+    # Natural DOM flow on both desktop and mobile: Hero -> Polis Map -> Question Cards below
+    assert html.index('class="inquiry-hero"') < html.index('id="polis-stage-column"') < html.index('class="question-list"')
 
     # Inline accordion panels exist for all 4 inquiries, plus Harbor Stoa (/about) drawer on mobile
     for bid in ("EXP-01", "EXP-02", "EXP-03", "EXP-04"):
@@ -559,11 +546,9 @@ def test_phone_pills_show_names_only_and_explorer_is_removed() -> None:
     pills = re.findall(r'<g class="building-pill-inner">(.*?)</g>', html, re.DOTALL)
     assert len(pills) == 5
     for pill in pills:
-        assert "pill-bg-full" in pill and "pill-bg-short" in pill, "each pill needs a full and a name-only background"
+        assert "building-pill-bg" in pill and "pill-name" in pill
+        assert "building-pill-route" not in pill and "pill-sep" not in pill
     assert 'id="town-explorer"' not in html
-    phone = _phone_css(html)
-    for hidden in (".pill-sep", ".building-pill-route", ".pill-bg-full"):
-        assert re.search(rf"{re.escape(hidden)}[^{{]*\{{[^}}]*display:\s*none", phone), f"{hidden} must hide on phones"
 
 
 SECURITY_TXT = REPO_ROOT / ".well-known" / "security.txt"
