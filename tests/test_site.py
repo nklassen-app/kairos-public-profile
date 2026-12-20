@@ -536,10 +536,24 @@ def test_mobile_question_first_stack_and_inline_accordion() -> None:
     assert hero_order and map_order and list_order
     assert int(hero_order.group(1)) < int(map_order.group(1)) < int(list_order.group(1))
 
-    # Inline accordion panels exist for all 4 inquiries with Enter links
+    # Inline accordion panels exist for all 4 inquiries, plus Harbor Stoa (/about) drawer on mobile
     for bid in ("EXP-01", "EXP-02", "EXP-03", "EXP-04"):
         assert f'id="inline-panel-{bid}"' in html
     assert '.question-item[data-selected="true"] .question-inline-panel' in phone
+    assert '.temple-drawer[data-open="true"][data-building="HARBOR"]' in phone
+    assert 'data-visit-building="HARBOR"' in html
+
+
+def test_enter_button_comes_before_the_summary_on_phones() -> None:
+    phone = _phone_css(INDEX_HTML.read_text(encoding="utf-8"))
+    # Harbor mobile drawer puts Enter before thesis
+    actions = re.search(r"\.floating-card-summary \.card-actions\s*\{[^}]*order:\s*(\d+)", phone)
+    thesis = re.search(r"\.floating-card-summary \.floating-card-thesis\s*\{[^}]*order:\s*(\d+)", phone)
+    assert actions and thesis and int(actions.group(1)) < int(thesis.group(1))
+    # Inline inquiry accordions also put Enter before the long description
+    inline_actions = re.search(r"\.inline-actions\s*\{[^}]*order:\s*(\d+)", phone)
+    inline_desc = re.search(r"\.inline-description\s*\{[^}]*order:\s*(\d+)", phone)
+    assert inline_actions and inline_desc and int(inline_actions.group(1)) < int(inline_desc.group(1))
 
 
 def test_phone_pills_show_names_only_and_the_explorer_steps_aside() -> None:

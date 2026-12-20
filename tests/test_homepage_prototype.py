@@ -103,7 +103,7 @@ def test_hero_intellectual_center_and_ab_variants_present() -> None:
     assert "Four lenses on one civilizational shift—history, ethical design, Stoic flourishing, and the craft of work." in html
     assert "Start with a question—or explore the Polis below." in html
 
-    # Candidate B is wired in the config and switchable via A/B controls
+    # Candidate B is wired in the config and switchable via A/B controls (only on buttons, never <body>)
     assert (
         "How do we shape the AI era to expand human capability rather than merely automate human activity?"
         in js
@@ -111,6 +111,10 @@ def test_hero_intellectual_center_and_ab_variants_present() -> None:
     assert 'data-headline-variant="A"' in html
     assert 'data-headline-variant="B"' in html
     assert 'id="hero-headline"' in html
+    body_tag = re.search(r"<body\b[^>]*>", html)
+    assert body_tag and "data-headline-variant" not in body_tag.group(0), (
+        "<body> must not carry data-headline-variant or querySelectorAll('[data-headline-variant]') binds it"
+    )
 
 
 def test_question_first_rows_and_verbatim_prose_preserved() -> None:
@@ -228,10 +232,18 @@ if (collapsed.mapCollapsed !== true) {
   throw new Error('Expected toggleMapCollapsed to set mapCollapsed=true');
 }
 
-// 7. Harbor Stoa (/about) still inspectable
+// 7. Harbor Stoa (/about) still inspectable and toggleBuilding opens then closes
 const harbor = ctrl.visitBuilding('HARBOR');
 if (harbor.drawerOpen !== true || harbor.activeChamber !== 'HARBOR' || harbor.buildingInfo.href !== '/about/') {
   throw new Error('Harbor Stoa inspection broken');
+}
+const toggledOff = ctrl.toggleBuilding('HARBOR');
+if (toggledOff.drawerOpen !== false || toggledOff.activeChamber !== null) {
+  throw new Error('toggleBuilding on active building must close drawer');
+}
+const toggledOn = ctrl.toggleBuilding('EXP-04');
+if (toggledOn.drawerOpen !== true || toggledOn.activeChamber !== 'EXP-04') {
+  throw new Error('toggleBuilding on closed building must open drawer');
 }
 
 console.log('HOMEPAGE_PROTOTYPE_OK');
@@ -417,10 +429,43 @@ if (!b1.focused) {
   throw new Error('Escape must return focus to the last trigger element');
 }
 
-// 5. Clicking Headline B switches hero headline text live
+// 5. Clicking Headline B switches hero headline text live and does not mark <body> active
 headlineButtons[1].dispatch('click');
 if (!ids['hero-headline'].textContent.includes('expand human capability')) {
   throw new Error(`Headline B click did not update #hero-headline: ${ids['hero-headline'].textContent}`);
+}
+if (body.getAttribute('data-active-headline') !== 'B' || body.classList.contains('is-active')) {
+  throw new Error('Headline switcher must update body[data-active-headline] without toggling is-active on body');
+}
+
+// 6. Clicking a question row trigger opens its preview/inline accordion and clicking again collapses it
+questionItems[0]._trigger.dispatch('click');
+if (questionItems[0].getAttribute('data-selected') !== 'true' || ids['temple-inspector-drawer'].getAttribute('data-open') !== 'true') {
+  throw new Error('Clicking question trigger EXP-01 must select it and open preview');
+}
+questionItems[0]._trigger.dispatch('click');
+if (questionItems[0].getAttribute('data-selected') !== 'false' || ids['temple-inspector-drawer'].getAttribute('data-open') !== 'false') {
+  throw new Error('Clicking active question trigger EXP-01 again must toggle it closed');
+}
+
+// 7. Clicking About Me ([data-visit-building="HARBOR"]) toggles Harbor Stoa preview open and closed
+visitButtons[0].dispatch('click');
+if (ids['temple-inspector-drawer'].getAttribute('data-open') !== 'true' || ids['temple-inspector-drawer'].getAttribute('data-building') !== 'HARBOR') {
+  throw new Error('Clicking About Me must open Harbor Stoa preview');
+}
+visitButtons[0].dispatch('click');
+if (ids['temple-inspector-drawer'].getAttribute('data-open') !== 'false') {
+  throw new Error('Clicking About Me again must close Harbor Stoa preview');
+}
+
+// 8. Clicking #mobile-map-toggle collapses and expands the Polis map stage
+ids['mobile-map-toggle'].dispatch('click');
+if (ids['polis-stage-column'].getAttribute('data-collapsed') !== 'true' || ids['mobile-map-toggle'].getAttribute('aria-expanded') !== 'false') {
+  throw new Error('Clicking #mobile-map-toggle must collapse Polis stage');
+}
+ids['mobile-map-toggle'].dispatch('click');
+if (ids['polis-stage-column'].getAttribute('data-collapsed') !== 'false' || ids['mobile-map-toggle'].getAttribute('aria-expanded') !== 'true') {
+  throw new Error('Clicking #mobile-map-toggle again must expand Polis stage');
 }
 
 console.log('BIND_DOM_SYNC_OK');

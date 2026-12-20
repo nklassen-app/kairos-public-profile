@@ -451,7 +451,7 @@
       var current = ctrl.getState();
       doc.body.setAttribute("data-subview-mode", current.subview);
       doc.body.setAttribute("data-sky", current.sky);
-      doc.body.setAttribute("data-headline-variant", current.headlineVariant);
+      doc.body.setAttribute("data-active-headline", current.headlineVariant);
 
       if (heroHeadlineEl) {
         heroHeadlineEl.textContent = current.heroHeadline;

@@ -1084,13 +1084,24 @@
     }
 
     .question-item[data-selected="true"] .question-inline-panel {
-      display: block;
-      padding: 0 1rem 1rem;
+      display: flex;
+      flex-direction: column;
+      padding: 0.85rem 1rem 1rem;
       border-top: 1px solid var(--rule);
+      gap: 0.85rem;
+    }
+
+    .inline-actions {
+      order: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
     }
 
     .inline-description {
-      margin: 0.85rem 0 1rem;
+      order: 2;
+      margin: 0;
       font-family: var(--font-serif);
       font-size: 0.95rem;
       line-height: 1.6;
@@ -1098,11 +1109,27 @@
       opacity: 0.92;
     }
 
-    .inline-actions {
+    .floating-card-summary {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
+      flex-direction: column;
+    }
+
+    .floating-card-summary .inspector-question-hook {
+      order: 0;
+    }
+
+    .floating-card-summary .floating-card-title {
+      order: 1;
+    }
+
+    .floating-card-summary .card-actions {
+      order: 2;
+      margin: 0.2rem 0 0.9rem;
+      justify-content: flex-start;
+    }
+
+    .floating-card-summary .floating-card-thesis {
+      order: 3;
     }
 
     .bento-grid {
@@ -1139,7 +1166,7 @@
   }
 </style>
 </head>
-<body data-subview-mode="town" data-sky="helios" data-headline-variant="A">
+<body data-subview-mode="town" data-sky="helios" data-active-headline="A">
 
 <!-- ── Quiet Top Utility Bar ── -->
 <header class="site-header" role="banner">
@@ -1734,13 +1761,15 @@
             </button>
           </div>
 
-          <p id="inspector-question-hook" class="inspector-question-hook">Can AI break the innovation bottleneck—or will it just accelerate the treadmill?</p>
-          <h2 id="town-hud-building" class="floating-card-title">The Strategist: The Next Gateway</h2>
-          <p id="inspector-core-thesis" class="floating-card-thesis">
-            Some thresholds only open one way. Humanity did not go back on agriculture, or the mechanical engine. I'm a historian by training, and I think we are standing in front of another one-way gateway. For decades innovation has felt like a Red Queen's Race: ever more effort to stay roughly where we are. Is AI the exit? I don't know yet. The Next Gateway is where I work on that question.
-          </p>
-          <div class="card-actions">
-            <a id="drawer-link" href="/strategist/" class="enter-btn">Enter The Next Gateway &rarr;</a>
+          <div class="floating-card-summary">
+            <p id="inspector-question-hook" class="inspector-question-hook">Can AI break the innovation bottleneck—or will it just accelerate the treadmill?</p>
+            <h2 id="town-hud-building" class="floating-card-title">The Strategist: The Next Gateway</h2>
+            <p id="inspector-core-thesis" class="floating-card-thesis">
+              Some thresholds only open one way. Humanity did not go back on agriculture, or the mechanical engine. I'm a historian by training, and I think we are standing in front of another one-way gateway. For decades innovation has felt like a Red Queen's Race: ever more effort to stay roughly where we are. Is AI the exit? I don't know yet. The Next Gateway is where I work on that question.
+            </p>
+            <div class="card-actions">
+              <a id="drawer-link" href="/strategist/" class="enter-btn">Enter The Next Gateway &rarr;</a>
+            </div>
           </div>
         </aside>
       </div>
