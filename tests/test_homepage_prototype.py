@@ -230,11 +230,19 @@ def test_split_stage_dimming_bloom_and_mobile_accordion_styles() -> None:
     bar_rule = re.search(r"\.mobile-map-bar\s*\{([^}]*)\}", mobile_css)
     assert bar_rule and "border-bottom" not in bar_rule.group(1), "Remove divider line under mobile map bar"
     canvas_rule = re.search(r"\.polis-canvas\s*\{([^}]*)\}", mobile_css)
-    assert canvas_rule and "aspect-ratio" in canvas_rule.group(1), "Mobile .polis-canvas should use aspect-ratio to fill width"
+    assert canvas_rule and "aspect-ratio: 5 / 4" in canvas_rule.group(1), (
+        "Mobile .polis-canvas should use 5/4 aspect-ratio so the full top of the island is uncropped"
+    )
+    assert "max-height: 52vh" not in canvas_rule.group(1), (
+        "Remove tight 52vh height cap that cropped Acropolis and Horologion on mobile"
+    )
     svg_rule = re.search(r"\.polis-svg\s*\{([^}]*)\}", mobile_css)
     assert svg_rule
     mob_scale = re.search(r"scale\(([\d.]+)\)", svg_rule.group(1))
-    assert mob_scale and float(mob_scale.group(1)) >= 1.2, "Mobile .polis-svg should scale >= 1.2 to trim excess water"
+    assert mob_scale and float(mob_scale.group(1)) >= 1.15, "Mobile .polis-svg should keep expanded island framing"
+    assert "translateY(-" not in svg_rule.group(1), (
+        "Mobile .polis-svg must not shift upward (negative translateY crops Acropolis and Horologion)"
+    )
     mob_pill_rule = re.search(r"\.building-pill-inner\s*\{([^}]*)\}", mobile_css)
     assert mob_pill_rule
     mob_pill_scale = re.search(r"scale\(([\d.]+)\)", mob_pill_rule.group(1))
