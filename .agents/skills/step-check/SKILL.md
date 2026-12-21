@@ -34,8 +34,9 @@ recommendation does not.
    ("the results file is in N.'s folder", "needs `sudo`"). Facts only, not
    your conclusion. No real data in the list: paths as placeholders,
    counts, fixed words.
-2. **Hand the list to a fresh subagent** (the Agent tool, general purpose)
-   with the brief below and the place you run in (cloud, Chromebook,
+2. **Hand the list to a fresh subagent** (the Agent tool, type `checker-step`: it reads and
+   nothing else, and starts light; general purpose where that type is not
+   defined, as in kairos-public-profile's copy) with the brief below and the place you run in (cloud, Chromebook,
    laptop). Where there is no subagent tool, answer the brief yourself in
    writing before the ask; that is weaker, so say you did it that way.
 3. **Act on what comes back.** Do what it says you can do. Build what it
