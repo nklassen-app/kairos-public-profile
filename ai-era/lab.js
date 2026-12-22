@@ -10,7 +10,7 @@
     hero: {
       headline: "What happens when intelligence is no longer a constraint?",
       subheadline:
-        "Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work. Choose a building to explore the ideas in the Polis."
+        "Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work. Choose a building to explore."
     },
     buildings: [
       {

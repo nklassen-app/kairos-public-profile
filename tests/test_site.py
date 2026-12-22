@@ -216,8 +216,8 @@ def test_graphic_town_and_lab_structure_present() -> None:
     assert "@media (max-width: 1023px)" in html
     assert "@media (max-width: 480px)" in html
     assert 'class="building-pill-inner"' in html
-    assert "Living in the AI Era." in html
-    assert "A Polis of Ideas." in html
+    assert "Living in the AI Era" in html
+    assert "A Polis of Ideas." not in html
     assert 'id="hero-headline"' in html
     assert "ONLINE // V1.0" not in html
     assert "waterfall-grad" not in html

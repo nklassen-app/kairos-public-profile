@@ -94,21 +94,22 @@ def test_decluttered_header_hero_and_empty_island_center() -> None:
     html = INDEX_HTML.read_text(encoding="utf-8")
     js = LAB_JS.read_text(encoding="utf-8")
 
-    # Top title updated and aligned with inquiry text below; duplicate red eyebrow & prompt removed
-    assert "Living in the AI Era." in html
-    assert "A Polis of Ideas." in html
+    # Top title simplified and aligned with inquiry text below; duplicate red eyebrow & prompt removed
+    assert "Living in the AI Era" in html
+    assert "A Polis of Ideas." not in html
     assert "AI ERA · A POLIS OF IDEAS" not in html
     assert "hero-eyebrow" not in html
     assert "What happens when intelligence is no longer a constraint?" in html
     assert "What happens when intelligence is no longer a constraint?" in js
     assert (
-        "Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work. Choose a building to explore the ideas in the Polis."
+        "Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work. Choose a building to explore."
         in html
     )
     assert (
-        "Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work. Choose a building to explore the ideas in the Polis."
+        "Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work. Choose a building to explore."
         in js
     )
+    assert "the ideas in the Polis" not in html and "the ideas in the Polis" not in js
     assert "Start with a question—or explore the Polis below." not in html
     assert "Interactive Polis Map" not in html
     assert "Hide Polis Map" in html
