@@ -209,78 +209,73 @@ def test_graphic_town_and_lab_structure_present() -> None:
     html = INDEX_HTML.read_text(encoding="utf-8")
     assert LAB_JS.exists(), "Expected ai-era/lab.js to exist"
 
-    # Top-left architectural masthead ('AI Era') + question & inquiries present; old tracking bar removed
-    assert 'class="top-header-bar site-header"' in html
-    assert 'class="polis-canvas island-stage map-container"' in html
-    assert "@media (max-width: 768px)" in html
-    assert "@media (max-width: 900px)" in html
-    assert "scale(1.38) translateY(2%)" in html
+    # Quiet top utility header + unified split stage (desktop) & question-first mobile flow
+    assert 'class="site-header"' in html
+    assert 'class="polis-split-stage"' in html
+    assert 'class="polis-canvas"' in html
+    assert "@media (max-width: 1023px)" in html
     assert "@media (max-width: 480px)" in html
-    assert "scale(1.48) translateY(3%)" in html
-    assert 'aside[aria-live="polite"][data-open="false"]' in html
-    assert 'aside[aria-live="polite"][data-open="true"]' in html
     assert 'class="building-pill-inner"' in html
-    assert 'class="brand-title">AI Era<' in html
-    assert 'class="brand-lockup brand-masthead"' in html
-    assert 'class="brand-question">What will it mean to live in the<' in html
-    assert 'class="brand-inquiries">Explore my 4 inquiries<' in html
-    assert html.index('class="brand-question"') < html.index('class="brand-title"') < html.index('class="brand-inquiries"')
-    assert "brand-kicker" not in html
+    assert "Living in the AI Era" in html
+    assert "A Polis of Ideas." not in html
+    assert 'id="hero-headline"' in html
     assert "ONLINE // V1.0" not in html
     assert "waterfall-grad" not in html
 
-    # Consolidated top-right menu & Mode Toggle (Manifesto removed from top-right pill and DOM)
-    nav_match = re.search(r'<nav class="consolidated-menu[^"]*"[^>]*>(.*?)</nav>', html, re.DOTALL)
-    assert nav_match, "Expected consolidated top-right navigation menu"
+    # Quiet secondary utility navigation (Card Grid and mode switching retired)
+    nav_match = re.search(r'<nav class="utility-nav[^"]*"[^>]*>(.*?)</nav>', html, re.DOTALL)
+    assert nav_match, "Expected quiet top-right utility navigation"
     nav_html = nav_match.group(1)
     assert "Manifesto" not in nav_html
-    for item in ("Polis Map", "Card Grid", "About Me", "Day"):
-        assert item in nav_html, f"Expected '{item}' in top-right navigation pill"
-    assert 'data-view="lab"' in html
+    assert "Card Grid" not in nav_html
+    for item in ("About Me", "Day"):
+        assert item in nav_html, f"Expected '{item}' in top-right utility navigation"
     assert 'data-view="lore"' not in html
     assert 'aria-label="AI Era Manifesto"' not in html
-    assert 'data-chamber-panel="HARBOR"' not in html
 
-    # Interactive Graphic Town Map SVG & Buildings (including HARBOR -> About Me and isometric routes)
+    # Interactive Graphic Town Map SVG & Buildings (center open for future forum, no explorer token)
     assert 'id="citadel-town-map"' in html
-    assert 'id="town-explorer"' in html
+    assert 'id="town-explorer"' not in html
     assert 'id="world-camera"' in html
     for building_id in ("EXP-01", "EXP-02", "EXP-03", "EXP-04", "HARBOR"):
         assert f'data-building-id="{building_id}"' in html, f"Missing town building {building_id}"
     for route_path in ("/about", "/builder", "/strategist", "/philosopher", "/practitioner"):
         assert f'data-route="{route_path}"' in html, f"Missing isometric landmark route {route_path}"
-        assert f'href="{route_path}/"' in html, f"Missing Enter button href='{route_path}/'"
+        if route_path != "/about":
+            assert f'href="{route_path}/"' in html, f"Missing Enter button href='{route_path}/'"
     assert 'id="drawer-link"' in html
     assert "About Me" in html
     assert 'class="floating-bottom-dock"' not in html
 
-    # Simplified five building cards (4 topic cards + Harbor Stoa: About Me card)
+    # Five building descriptions preserved verbatim (4 inline inquiries + Harbor Stoa in lab.js)
     expected_topic_cards = [
         (
-            "The Strategist: The Next Gateway",
+            "The Next Gateway",
             "I'm a historian by training, and I think we are standing in front of another one-way gateway.",
         ),
         (
-            "The Builder: Applied AI Ethics",
+            "Applied AI Ethics",
             "Most AI ethics tells you what not to build. I keep getting stuck on the question it leaves open: what is an ethical AI product good for?",
         ),
         (
-            "The Philosopher: Garden in the Citadel",
+            "Garden in the Citadel",
             "What belongs in that garden is the question I keep bringing to the timeless works of Stoic philosophy.",
         ),
         (
-            "The Practitioner: Kairos OS",
+            "Kairos OS",
             "The Greeks had two words for time. Chronos is the clock: schedules, backlogs, throughput.",
         ),
         (
-            "Harbor Stoa: About Me",
+            "About Me",
             "I’m Nikolaus Klassen. My path to the AI era started in the humanities, with a PhD in Classics and Cultural History",
         ),
     ]
     lab_js_text = LAB_JS.read_text(encoding="utf-8")
     for card_title, card_snippet in expected_topic_cards:
         assert card_title in html and card_title in lab_js_text, f"Missing topic card title: {card_title}"
-        assert card_snippet in html and card_snippet in lab_js_text, f"Missing topic card copy: {card_snippet}"
+        assert card_snippet in lab_js_text, f"Missing topic card copy in lab.js: {card_snippet}"
+        if card_title != "About Me":
+            assert card_snippet in html, f"Missing topic card copy in HTML: {card_snippet}"
 
     # Verify all 5 interior subpages and sanitized portrait photo exist
     for slug in ("strategist", "builder", "philosopher", "practitioner", "about"):
@@ -295,32 +290,17 @@ def test_graphic_town_and_lab_structure_present() -> None:
     for forbidden_exif in (b"SM-G970U", b"2021:08:05", b"L12XLLD00SM", b"\x25\x88"):
         assert forbidden_exif not in img_header, f"Private EXIF/GPS tag {forbidden_exif!r} still present in profile.jpg"
 
-    # Landmark roles represented across the Polis
-    for role in ("Builder", "Strategist", "Philosopher", "Practitioner"):
-        assert role in html, f"Missing landmark role {role}"
-
-    # Visual polish & pill refinement: centered island viewBox, 5 tightly fitted plinth-anchored pill badges
-    # in '[Building Name] - /[lowercase-persona]' format, no 1px leader lines, SE footpath, layered horizon,
-    # terracotta roof ribbing, and Horologion sundial
+    # Visual polish & pill refinement: centered island viewBox, 5 role-free enlarged building pill badges
     assert 'viewBox="0 -30 1600 980"' in html
-    expected_pills = [
-        ("Acropolis", "/strategist"),
-        ("Horologion", "/practitioner"),
-        ("Artisan Forge", "/builder"),
-        ("Garden in the Citadel", "/philosopher"),
-        ("Harbor Stoa", "/about"),
-    ]
-    for bld_name, persona_slug in expected_pills:
-        expected_aria = f'aria-label="{bld_name} - {persona_slug}"'
-        expected_tspan = (
-            f'<tspan class="pill-name">{bld_name}</tspan>'
-            f'<tspan class="pill-sep"> - </tspan>'
-            f'<tspan class="building-pill-route"'
-        )
-        assert expected_aria in html, f"Missing landmark aria-label: {expected_aria}"
-        assert expected_tspan in html and f">{persona_slug}</tspan>" in html, (
-            f"Missing pill text '{bld_name} - {persona_slug}'"
-        )
+    for bld_name in (
+        "Acropolis",
+        "Horologion",
+        "Artisan Forge",
+        "Garden in the Citadel",
+        "Harbor Stoa",
+    ):
+        assert f'aria-label="{bld_name}"' in html, f"Missing landmark aria-label: {bld_name}"
+        assert f'<tspan class="pill-name">{bld_name}</tspan>' in html, f"Missing pill name '{bld_name}'"
     assert "building-leader-line" not in html
     assert 'id="se-slope-footpath"' in html
     assert 'id="horizon-islands"' in html
@@ -329,7 +309,7 @@ def test_graphic_town_and_lab_structure_present() -> None:
 
 
 def test_graphic_town_navigation_in_node() -> None:
-    """Verify town building navigation, avatar coordinates and camera, and that the retired simulators are gone."""
+    """Verify town building navigation, two-step progressive disclosure, and retired simulators gone."""
     node_script = """
 const fs = require('fs');
 const vm = require('vm');
@@ -346,19 +326,16 @@ if (!api || typeof api.createLabController !== 'function') {
 
 const ctrl = api.createLabController();
 
-// 1. Default state: lab mode, town view active, explorer at Agora or initial building
+// 1. Default state: lab mode, town view active, explorer at Agora
 if (ctrl.getState().mode !== 'lab') {
   throw new Error('Expected initial mode to be lab');
 }
 
-// 2. Visiting each building (including HARBOR -> About Me) moves the explorer, zooms camera, and opens that chamber
+// 2. Visiting each building (including HARBOR -> About Me) zooms camera and opens drawer
 for (const expId of ['EXP-01', 'EXP-02', 'EXP-03', 'EXP-04', 'HARBOR']) {
   const st = ctrl.visitBuilding(expId);
-  if (st.activeChamber !== expId) {
-    throw new Error(`Expected activeChamber=${expId}, got ${st.activeChamber}`);
-  }
-  if (!st.explorerPos || typeof st.explorerPos.x !== 'number' || typeof st.explorerPos.y !== 'number') {
-    throw new Error(`Expected numeric explorerPos for ${expId}`);
+  if (st.activeChamber !== expId || st.drawerOpen !== true) {
+    throw new Error(`Expected activeChamber=${expId} and drawerOpen=true, got ${JSON.stringify(st)}`);
   }
   if (!st.camera || st.camera.zoom <= 1) {
     throw new Error(`Expected camera to zoom in when visiting ${expId}`);
@@ -370,10 +347,10 @@ if (overviewState.camera.zoom !== 1 || overviewState.drawerOpen !== false) {
   throw new Error('Expected resetCamera() to return zoom=1 and close drawer');
 }
 
-// 2b. Hovering a landmark reveals the floating detail card (cardVisible=true) with route, roleSubtitle, and thesis
+// 2b. Step 1 (Hover): reveals floating question pill & syncs focus without opening full drawer
 const hoverState = ctrl.hoverBuilding('/practitioner');
-if (!hoverState.cardVisible || hoverState.previewInfo.route !== '/practitioner' || !hoverState.previewInfo.thesis) {
-  throw new Error('Expected hoverBuilding(/practitioner) to reveal floating detail card with thesis');
+if (!hoverState.hoverPillVisible || hoverState.drawerOpen !== false || hoverState.previewInfo.route !== '/practitioner' || !hoverState.previewInfo.questionHook) {
+  throw new Error('Expected hoverBuilding(/practitioner) to reveal floating question pill with hook');
 }
 
 // 3. The retired Stage 1 simulators and role router are gone from the API
@@ -504,15 +481,15 @@ def test_share_card_is_a_1200x630_png() -> None:
     assert len(data) < 300_000
 
 
-# ── Mobile polish (2026-11-16): view switch, quick-select row, Enter first, pills, divider ──
+# ── Mobile polish: view switch, question-first vertical flow, name-only pills ──
 
 BUILDING_IDS = ("EXP-01", "EXP-02", "EXP-03", "EXP-04", "HARBOR")
 
 
 def _phone_css(html: str) -> str:
-    """Every rule inside a max-width: 768px block."""
+    """Every rule inside a max-width: 1023px (or 768px) responsive block."""
     out = []
-    for m in re.finditer(r"@media \(max-width: 768px\)\s*\{", html):
+    for m in re.finditer(r"@media \(max-width:\s*(?:1023|768)px\)\s*\{", html):
         depth, i = 1, m.end()
         while depth:
             depth += {"{": 1, "}": -1}.get(html[i], 0)
@@ -537,39 +514,41 @@ def test_menu_divider_is_not_padded_like_a_button() -> None:
     assert ".site-nav > *" not in phone, "the padding rule must target the buttons, not the divider"
 
 
-def test_phone_quick_select_row_offers_all_five_buildings() -> None:
+def test_mobile_question_first_stack_and_inline_accordion() -> None:
     html = INDEX_HTML.read_text(encoding="utf-8")
-    m = re.search(r'<nav class="polis-quick-select"[^>]*>(.*?)</nav>', html, re.DOTALL)
-    assert m, "Expected the quick-select row under the map"
-    row = m.group(1)
-    for bid in BUILDING_IDS:
-        assert f'data-visit-building="{bid}"' in row, f"quick-select row lacks {bid}"
     phone = _phone_css(html)
-    assert re.search(r"(?<![\w-])\.polis-quick-select\s*\{[^}]*display:\s*none", html.split("@media")[0]), (
-        "the row is phone-only: hidden by default"
-    )
-    assert re.search(r"\.polis-quick-select\s*\{[^}]*display:\s*(flex|block|grid)", phone)
-    assert 'aside[aria-live="polite"][data-open="true"] ~ .polis-quick-select' in phone, (
-        "the row steps aside while a building's card is open"
-    )
+
+    # Natural DOM flow on both desktop and mobile: Hero -> Polis Map -> Question Cards below
+    assert html.index('class="inquiry-hero"') < html.index('id="polis-stage-column"') < html.index('class="question-list"')
+
+    # Inline accordion panels exist for all 4 inquiries, plus Harbor Stoa (/about) drawer on mobile
+    for bid in ("EXP-01", "EXP-02", "EXP-03", "EXP-04"):
+        assert f'id="inline-panel-{bid}"' in html
+    assert '.question-item[data-selected="true"] .question-inline-panel' in phone
+    assert '.temple-drawer[data-open="true"][data-building="HARBOR"]' in phone
+    assert 'data-visit-building="HARBOR"' in html
 
 
 def test_enter_button_comes_before_the_summary_on_phones() -> None:
     phone = _phone_css(INDEX_HTML.read_text(encoding="utf-8"))
+    # Harbor mobile drawer puts Enter before thesis
     actions = re.search(r"\.floating-card-summary \.card-actions\s*\{[^}]*order:\s*(\d+)", phone)
     thesis = re.search(r"\.floating-card-summary \.floating-card-thesis\s*\{[^}]*order:\s*(\d+)", phone)
     assert actions and thesis and int(actions.group(1)) < int(thesis.group(1))
+    # Inline inquiry accordions also put Enter before the long description
+    inline_actions = re.search(r"\.inline-actions\s*\{[^}]*order:\s*(\d+)", phone)
+    inline_desc = re.search(r"\.inline-description\s*\{[^}]*order:\s*(\d+)", phone)
+    assert inline_actions and inline_desc and int(inline_actions.group(1)) < int(inline_desc.group(1))
 
 
-def test_phone_pills_show_names_only_and_the_explorer_steps_aside() -> None:
+def test_phone_pills_show_names_only_and_explorer_is_removed() -> None:
     html = INDEX_HTML.read_text(encoding="utf-8")
     pills = re.findall(r'<g class="building-pill-inner">(.*?)</g>', html, re.DOTALL)
     assert len(pills) == 5
     for pill in pills:
-        assert "pill-bg-full" in pill and "pill-bg-short" in pill, "each pill needs a full and a name-only background"
-    phone = _phone_css(html)
-    for hidden in (".pill-sep", ".building-pill-route", ".pill-bg-full", "#town-explorer"):
-        assert re.search(rf"{re.escape(hidden)}[^{{]*\{{[^}}]*display:\s*none", phone), f"{hidden} must hide on phones"
+        assert "building-pill-bg" in pill and "pill-name" in pill
+        assert "building-pill-route" not in pill and "pill-sep" not in pill
+    assert 'id="town-explorer"' not in html
 
 
 SECURITY_TXT = REPO_ROOT / ".well-known" / "security.txt"
