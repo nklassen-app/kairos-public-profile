@@ -7,11 +7,6 @@
  */
 (function () {
   var HOMEPAGE_CONFIG = {
-    hero: {
-      headline: "What happens when intelligence is no longer a constraint?",
-      subheadline:
-        "Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work. Choose a building to explore."
-    },
     buildings: [
       {
         id: "strategist",
@@ -175,7 +170,6 @@
       return {
         mode: state.mode,
         sky: state.sky,
-        heroHeadline: HOMEPAGE_CONFIG.hero.headline,
         mapCollapsed: state.mapCollapsed,
         activeChamber: state.activeChamber,
         highlightedChamber: state.highlightedChamber,
@@ -281,7 +275,6 @@
       resetCamera: resetCamera,
       dismissDrawer: dismissDrawer,
       visitBuilding: visitBuilding,
-      selectBuilding: visitBuilding,
       toggleBuilding: toggleBuilding
     };
   }

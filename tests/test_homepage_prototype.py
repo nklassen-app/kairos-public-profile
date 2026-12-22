@@ -100,14 +100,9 @@ def test_decluttered_header_hero_and_empty_island_center() -> None:
     assert "AI ERA · A POLIS OF IDEAS" not in html
     assert "hero-eyebrow" not in html
     assert "What happens when intelligence is no longer a constraint?" in html
-    assert "What happens when intelligence is no longer a constraint?" in js
     assert (
         "Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work. Choose a building to explore."
         in html
-    )
-    assert (
-        "Four lenses on one civilizational shift—history, ethical design, human flourishing, and the new work. Choose a building to explore."
-        in js
     )
     assert "the ideas in the Polis" not in html and "the ideas in the Polis" not in js
     assert "Start with a question—or explore the Polis below." not in html
@@ -291,8 +286,8 @@ const api = sandbox.module.exports;
 if (!api || typeof api.createLabController !== 'function') {
   throw new Error('lab.js must export createLabController');
 }
-if (!api.HOMEPAGE_CONFIG || !api.HOMEPAGE_CONFIG.hero || !Array.isArray(api.HOMEPAGE_CONFIG.buildings)) {
-  throw new Error('lab.js must export HOMEPAGE_CONFIG with hero and buildings array');
+if (!api.HOMEPAGE_CONFIG || !Array.isArray(api.HOMEPAGE_CONFIG.buildings)) {
+  throw new Error('lab.js must export HOMEPAGE_CONFIG with buildings array');
 }
 if (api.HOMEPAGE_CONFIG.buildings.length !== 4) {
   throw new Error(`Expected 4 inquiry buildings in HOMEPAGE_CONFIG, got ${api.HOMEPAGE_CONFIG.buildings.length}`);
@@ -300,13 +295,10 @@ if (api.HOMEPAGE_CONFIG.buildings.length !== 4) {
 
 const ctrl = api.createLabController();
 
-// 1. Default state: unified split Polis view, no drawer open, no dimmed focus
+// 1. Default state: unified Polis view, no drawer open, no dimmed focus
 const initial = ctrl.getState();
 if (initial.drawerOpen !== false || initial.focusedBuilding !== null || initial.hoverPillVisible !== false) {
   throw new Error(`Unexpected initial state: ${JSON.stringify(initial)}`);
-}
-if (initial.heroHeadline !== 'What happens when intelligence is no longer a constraint?') {
-  throw new Error(`Expected updated hero headline, got: ${initial.heroHeadline}`);
 }
 
 // 2. Step 1 (Hover / Focus): highlights building & shows floating question pill, does NOT auto-open full drawer
@@ -508,12 +500,33 @@ if (ids['temple-inspector-drawer'].getAttribute('data-open') !== 'false') {
   throw new Error('Hover must NOT open full preview drawer');
 }
 
-// 2. Keyboard focus on SVG landmark EXP-03 highlights question row EXP-03
+// 2. Keyboard focus/blur on question triggers and SVG landmarks sync & clear highlights bidirectionally
 questionItems[1]._trigger.dispatch('mouseleave');
+questionItems[0]._trigger.dispatch('focus');
+if (b1.getAttribute('data-active') !== 'true') {
+  throw new Error('Focusing question trigger EXP-01 must highlight SVG building EXP-01');
+}
+questionItems[0]._trigger.dispatch('blur');
+if (b1.getAttribute('data-active') !== 'false') {
+  throw new Error('Blurring question trigger EXP-01 must clear SVG building highlight');
+}
+
 const b3 = buildingNodes.find((n) => n.getAttribute('data-building-id') === 'EXP-03');
+b3.dispatch('mouseenter');
+if (questionItems[2].getAttribute('data-highlighted') !== 'true') {
+  throw new Error('Hovering SVG building EXP-03 must highlight matching question row');
+}
+b3.dispatch('mouseleave');
+if (questionItems[2].getAttribute('data-highlighted') !== 'false') {
+  throw new Error('Leaving SVG building EXP-03 must clear question row highlight');
+}
 b3.dispatch('focus');
 if (questionItems[2].getAttribute('data-highlighted') !== 'true') {
   throw new Error('Focusing SVG building EXP-03 must highlight matching question row');
+}
+b3.dispatch('blur');
+if (questionItems[2].getAttribute('data-highlighted') !== 'false') {
+  throw new Error('Blurring SVG building EXP-03 must clear question row highlight');
 }
 
 // 3. Pressing Enter on SVG landmark EXP-01 opens preview drawer with area title, verbatim text & Enter CTA
@@ -572,7 +585,7 @@ if (ids['polis-stage-column'].getAttribute('data-collapsed') !== 'false' || ids[
   throw new Error('Clicking #mobile-map-toggle again must expand Polis stage');
 }
 
-// 9. Clicking inside the open card keeps it open; clicking outside dismisses it back to full Polis
+// 9. Clicking inside the open card or mobile inline panel keeps it open; clicking outside dismisses it back to full Polis
 b1.dispatch('click');
 if (ids['temple-inspector-drawer'].getAttribute('data-open') !== 'true') {
   throw new Error('Expected click on building to open drawer before outside-click check');
@@ -580,6 +593,18 @@ if (ids['temple-inspector-drawer'].getAttribute('data-open') !== 'true') {
 for (const fn of (docListeners.click || [])) fn({ target: insideDrawerChild });
 if (ids['temple-inspector-drawer'].getAttribute('data-open') !== 'true') {
   throw new Error('Clicking inside the preview card must NOT dismiss it');
+}
+const inlinePanelChild = makeEl('inline-text', { 'data-mock-inline': 'true' });
+for (const fn of (docListeners.click || [])) fn({ target: inlinePanelChild });
+if (ids['temple-inspector-drawer'].getAttribute('data-open') !== 'true') {
+  throw new Error('Clicking inside an open mobile inline panel must NOT dismiss it');
+}
+const closestDrawerTarget = {
+  closest(sel) { return sel === '#temple-inspector-drawer' ? ids['temple-inspector-drawer'] : null; }
+};
+for (const fn of (docListeners.click || [])) fn({ target: closestDrawerTarget });
+if (ids['temple-inspector-drawer'].getAttribute('data-open') !== 'true') {
+  throw new Error('Clicking a target matching closest(#temple-inspector-drawer) must NOT dismiss it');
 }
 ids['sky-toggle-btn'].dispatch('click');
 if (ids['temple-inspector-drawer'].getAttribute('data-open') !== 'true') {
