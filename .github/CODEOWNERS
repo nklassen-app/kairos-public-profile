@@ -1,0 +1,4 @@
+# CODEOWNERS: every file here changes on main only with the owner's own approval, where main
+# asks for the code owner's review. One owner, one account: with two, either one's approval
+# would be enough. A push to an approved change takes the approval back.
+*       @nklassen-app

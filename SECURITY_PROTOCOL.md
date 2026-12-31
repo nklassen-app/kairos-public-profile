@@ -63,9 +63,19 @@ The accounts are the real attack surface; the sites themselves are static.
 - **One owner writes.** No other collaborators; every app with access is
   known. The AI assistant used to build the sites reaches `main` only through
   a pull request the owner reads and merges. **[set once] [quarterly]**
-- **No GitHub Actions, no dependencies.** Pages publishes straight from the
-  branch; there is no build pipeline or package for a third party to
-  compromise. **[every push]**
+- **No GitHub Actions, no dependencies — but for one workflow that runs this
+  repository's own tests on a pull request.** Pages publishes straight from
+  the branch; there is no build pipeline, and no package in anything a page
+  loads, for a third party to compromise. *(Amended 2026-12-31, so that a
+  change is tested before it reaches `main`.)* The one workflow,
+  `.github/workflows/tests.yml`, runs only the tests in this repository, on a
+  pull request. What covers it: it uses no outside action and no secret, and
+  its token only reads; pytest, fixed by version and hash in
+  `tests/requirements.lock`, is installed on GitHub's machine only and never
+  reaches a page; the tests run with the network shut; a pull request from
+  another copy of the repository is refused before anything of it is fetched.
+  While the check is tried out, two trial workflow files may lie for a short
+  time on a branch that is never merged. **[every push]**
 
 ### 3. The pages
 

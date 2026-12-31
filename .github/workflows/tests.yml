@@ -1,0 +1,130 @@
+# This repo's tests on GitHub, for every pull request to main.
+#
+# Main's lock asks for the check `tests` of this file: the one job below, by its name. So:
+#
+# - Main's copy runs: pull_request_target takes this file from main, never from the branch, so a
+#   change cannot alter what tests it. Of the event only the pull request's number, its last commit
+#   and the name of the repo its branch lies in are taken, as variables, never written into a
+#   command.
+# - Only a branch of this repo is tested. A pull request from another repo (a stranger's copy), or
+#   from one that is gone, ends red in the first step, in fixed words, before any fetch: nothing
+#   of it is fetched, installed or run, and a main that asks for this check refuses it. What that
+#   does not hold: such a copy can bring a workflow file of its own, which GitHub may run for it.
+#   GitHub gives that run no secret of this repo, and a token that only reads.
+# - Drafts too, and every pull request: no `if` on the job and no path filter. GitHub counts a
+#   skipped job as passed, and waits for ever on one a filter left out.
+# - What is tested is the change together with main: the merge GitHub makes of the two
+#   (refs/pull/<n>/merge). GitHub renews it a little after a push, and not at all on a conflict, so
+#   the fetch asks again until that merge's second parent is the event's last commit, and else
+#   ends red.
+# - No secret: none is named here and the job has no environment. The token is GitHub's own for
+#   this run, read only, used in the one step that fetches and written to no file.
+# - Installed, before the network is shut: what tests/requirements.lock names, each by its exact
+#   version and its hash, as wheels and with --no-deps, from PyPI, on this machine only. A line
+#   there that is no `name==version --hash=sha256:…` ends red.
+# - The tests run in a network namespace that holds only loopback, checked and tried before any
+#   test runs. They are the change's own code and run as root, as in a session: the wall holds
+#   against accident and ordinary sends, not against a change that sets out to leave. Against
+#   that: no secret on the runner, a token that only reads, and nothing on the machine but this
+#   repo's files, which are public already.
+# - A ceiling on skipped tests (MAX_SKIPS): a runner that loses a tool would skip and stay green.
+#   A change that adds a test this run must skip raises the number here, in a diff of its own.
+name: tests
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+env:
+  MAX_SKIPS: '0'
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Only a branch of this repo
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          set -euo pipefail
+          [ -n "$HEAD_REPO" ] && [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ] \
+            || { echo "::error::this pull request comes from another repo, or from one that is gone: nothing of it was fetched, installed or run"; exit 1; }
+          echo "the change is a branch of this repo"
+      - name: Fetch the change together with main
+        env:
+          OWN_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          LAST: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$NUMBER" =~ ^[1-9][0-9]*$ && "$LAST" =~ ^[0-9a-f]{40}$ ]] \
+            || { echo "::error::the event names no pull request and commit: nothing ran"; exit 1; }
+          git init -q repo
+          auth="$(printf 'x-access-token:%s' "$OWN_TOKEN" | base64 -w0)"
+          second=""
+          for try in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            [ "$try" = 1 ] || sleep 10
+            git -C repo -c "http.extraheader=AUTHORIZATION: basic $auth" \
+              fetch -q --depth 2 "https://github.com/${GITHUB_REPOSITORY}.git" "refs/pull/$NUMBER/merge" || continue
+            second="$(git -C repo rev-parse -q --verify 'FETCH_HEAD^2' || true)"
+            [ "$second" != "$LAST" ] || break
+          done
+          [ "$second" = "$LAST" ] \
+            || { echo "::error::GitHub has no merge of $LAST with main: the two conflict, or a newer commit was pushed. Nothing was tested"; exit 1; }
+          git -C repo checkout -q --detach FETCH_HEAD
+          echo "testing $(git -C repo rev-parse HEAD): $LAST together with main at $(git -C repo rev-parse 'HEAD^1')"
+      - name: The Python a session has, and what tests/requirements.lock names
+        run: |
+          set -euo pipefail
+          py="$(ls -d "$RUNNER_TOOL_CACHE"/Python/3.13.*/x64 | sort -V | tail -1)"
+          echo "$py/bin" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=$py/lib" >> "$GITHUB_ENV"
+          if grep -nvE '^(#.*|[A-Za-z0-9][A-Za-z0-9._-]*==[A-Za-z0-9][A-Za-z0-9._+!-]*( --hash=sha256:[0-9a-f]{64})+)?$' repo/tests/requirements.lock; then
+            echo "::error::tests/requirements.lock has a line that is no name==version --hash=sha256:…: nothing is installed"; exit 1
+          fi
+          LD_LIBRARY_PATH="$py/lib" "$py/bin/python3" -m pip install -q --no-deps --require-hashes --only-binary :all: -r repo/tests/requirements.lock
+          sudo chown -R root:root repo
+      - name: Run the tests, as root and with the network shut
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/behind_the_wall.sh" <<'WALL'
+          set -uo pipefail
+          # checked, never believed: loopback is the only interface here, and the outside is tried once
+          python3 -I - <<'PY' || { echo "::error::the network is not shut: nothing ran"; exit 1; }
+          import fcntl, socket, struct, sys
+          names = [n for _, n in socket.if_nameindex()]
+          if names != ["lo"]:
+              sys.exit(f"interfaces here: {' '.join(names)}")
+          s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)   # loopback up: a test's own server listens on 127.x
+          flags = struct.unpack("16sH14s", fcntl.ioctl(s, 0x8913, struct.pack("16sH14s", b"lo", 0, b"")))[1]
+          fcntl.ioctl(s, 0x8914, struct.pack("16sH14s", b"lo", flags | 1, b""))
+          tried = []
+          for host in ("github.com", "140.82.112.3", "1.1.1.1"):   # a name, and two addresses that need no name
+              try:
+                  socket.create_connection((host, 443), 5).close()
+                  sys.exit(f"{host}:443 answered")
+              except OSError as e:
+                  tried.append(f"{host}:443 {type(e).__name__}")
+          print("network: shut. Only lo here; tried and not reached: " + ", ".join(tried), flush=True)
+          PY
+          cd repo || exit 1
+          python3 -m pytest -q -rs -p no:cacheprovider 2>&1 | tee "$RUNNER_TEMP/tests.out"
+          status="${PIPESTATUS[0]}"
+          [ "$status" = 0 ] || { echo "::error::the tests failed"; exit 1; }
+          # pytest's own last line: "12 passed, 3 skipped in 4.56s"
+          last="$(grep -E '^(=+ )?[0-9]+ [a-z]+.* in [0-9.]+s' "$RUNNER_TEMP/tests.out" | tail -1)"
+          [[ "$last" =~ (^|[ ,])([1-9][0-9]*)\ passed ]] \
+            || { echo "::error::the tests did not say how many passed: this is not a pass"; exit 1; }
+          skipped=0
+          if [[ "$last" =~ (^|[ ,])([0-9]+)\ skipped ]]; then skipped="${BASH_REMATCH[2]}"; fi
+          if (( skipped > MAX_SKIPS )); then
+            echo "::error::skipped: $skipped, more than the $MAX_SKIPS this run may skip (each is above, with its reason): this is not a pass"; exit 1
+          fi
+          echo "skipped: $skipped of the $MAX_SKIPS this run may skip"
+          WALL
+          sudo -H env -u SUDO_USER -u SUDO_UID -u SUDO_GID -u SUDO_COMMAND "PATH=$PATH" "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" \
+            "RUNNER_TEMP=$RUNNER_TEMP" "MAX_SKIPS=$MAX_SKIPS" unshare --net -- bash "$RUNNER_TEMP/behind_the_wall.sh"
