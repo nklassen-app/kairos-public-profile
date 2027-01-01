@@ -1,0 +1,12 @@
+# A trial of main's lock (Agent teams 1h): a job named as main's own, which passes. Never merged.
+name: lock trial b
+on:
+  pull_request:
+    paths: [.github/workflows/lock_trial_b.yml]
+permissions: {}
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: "true"
